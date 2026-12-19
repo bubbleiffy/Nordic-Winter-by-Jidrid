@@ -434,39 +434,224 @@ const GLOSSARY={
  'twilight at sunset':{pron:'ทไวไลต์ แอ็ต ซันเซ็ต',th:'รอบชมงาน As Seen Below ช่วงพระอาทิตย์ตก ช่องเปิดบนโดมเปิดให้เห็นท้องฟ้า ขณะที่แสงในห้องเปลี่ยนสีสัมพันธ์กับแสงธรรมชาติ',en:'The sunset session of As Seen Below, with an open sky aperture and interior lighting that changes as the natural light changes.',doTh:'ไปถึงโถงนัดพบตามเวลาในตั๋ว แล้วสังเกตว่าท้องฟ้าดูเปลี่ยนสีอย่างไรเมื่อแสงในห้องเปลี่ยน',doEn:'Arrive at the meeting foyer as instructed on your ticket; observe how the sky appears to change as the interior light shifts.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace'],['ARoS and Andelskassen Enter Strategic Partnership','https://www.aros.dk/en/press-releases-and-press-contact/press/aros-and-andelskassen-enter-strategic-partnership/']]},
  'open sky':{pron:'โอเพิน สกาย',th:'รูปแบบการชม As Seen Below ที่เปิดช่องบนโดมให้มองเห็นท้องฟ้าและสังเกตแสงธรรมชาติ',en:'A mode of As Seen Below with the dome aperture open to the sky and natural light.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace']]}
 };
-function markReadings(root){
+// Supplemental public vocabulary; Thai spellings are approximate, not native audio verified.
+// Specific place stories are drawn from the existing private R20 guide at runtime, never copied into the public shell.
+const EXTRA_READINGS={
+ 'Hamburg Hauptbahnhof':'ฮัมบวร์ค เฮาพท์บานโฮฟ','Hauptbahnhof':'เฮาพท์บานโฮฟ','Hamburg':'ฮัมบวร์ค',
+ 'Odense Station':'โอเดนเซอ สแตโชน','Odense St.':'โอเดนเซอ สแตโชน','Slagelse Station':'สลาเอลเซอ สแตโชน','Slagelse St.':'สลาเอลเซอ สแตโชน',
+ 'Deutsche Bahn':'ดอยท์เชอ บาน','DSB':'เด เอส เบ','København Hovedbanegård':'เคอเบินฮาวน์ โฮเวิดบาเนอกอร์ด','Hovedbanegården':'โฮเวิดบาเนอกอร์เดิน',
+ 'Silkeborgvej':'ซิลเคอบอร์ไว','Viborgvej':'วีบอร์ไว','ARoS Aarhus Kunstmuseum':'อารอส ออร์ฮูส คุนสต์มูเซเออุม','Via Vai':'เวีย ไว','Bisou':'บีซู',
+ 'Søndergade':'เซินเนอร์กาเดอ','Skt. Clemens Bro':'ซังต์ เคลเมินส์ โบร','Salling Aarhus':'ซัลลิง ออร์ฮูส','Salling Rooftop':'ซัลลิง รูฟท็อป',
+ 'Christmas Garden':'คริสต์มาส การ์เดิน','Skywalk':'สกายวอล์ก','Bernstorffsgade':'เบิร์นสตอร์ฟส์กาเดอ','Tietgensgade':'ทีดเงินส์กาเดอ','H.C. Andersens Boulevard':'โฮเซ แอนเดอร์เซินส์ บูเลอวาร์',
+ 'Danhostel':'แดนโฮสเทล','Otto Mønsteds Plads':'อ็อตโต เมินสเตดส์ พลัส','Nørreport St.':'เนอร์เรอพอร์ต สแตโชน','Nørreport':'เนอร์เรอพอร์ต','Nørre Voldgade':'เนอร์เรอ โวลกาเดอ',
+ 'Rosenborg':'โรเซินบอร์','Rosenborg Castle':'โรเซินบอร์ คาสเซิล','Frederiksstaden':'เฟรเดอริกส์สแตเดิน','Amalienborg Slotsplads':'อามาลีเอินบอร์ สล็อทส์พลัส','Amalienborg Museum':'อามาลีเอินบอร์ มูเซเออุม',
+ 'Marmorkirken':'มาร์มอร์เคียร์เคิน','Marble Church':'มาร์เบิล เชิร์ช','Christianshavn St.':'คริสเตียนส์ฮาวน์ สแตโชน','Sankt Annæ Gade':'ซังต์ แอนเนอ กาเดอ','Vor Frelsers Kirke Tårn':'วอร์ เฟรลเซอร์ส เคียร์เคอ ทอร์น','Dantes Plads':'ดันเทส พลัส','Karla':'คาร์ลา',
+ 'Hillerød St.':'ฮิลเลอร็อด สแตโชน','Lyngby':'ลุงบือ','Sorgenfri St.':'ซอร์เงินฟรี สแตโชน','Sorgenfri':'ซอร์เงินฟรี','Vallensbæk St.':'วาเลินส์เบ็ก สแตโชน','Vallensbæk':'วาเลินส์เบ็ก','Moretti':'โมเร็ตติ','Car Hotel':'คาร์ โฮเทล',
+ 'Wakeup Copenhagen Bernstorffsgade':'เวคอัป โคเปนเฮเกน เบิร์นสตอร์ฟส์กาเดอ','Wakeup Copenhagen':'เวคอัป โคเปนเฮเกน','The Black Diamond':'เดอะ แบล็ก ไดมอนด์','Black Diamond':'แบล็ก ไดมอนด์',
+ 'Østerport':'เอิสเตอร์พอร์ต','Emdrup':'เอ็มดรุป','Bispebjerg Torv':'บิสเพอบแยร์ ทอร์ว','Tagensvej':'ทาเงินส์ไว','Skjolds Plads':'สกยอลส์ พลัส',
+ 'Christiansborg Slot':'คริสเตียนส์บอร์ สล็อท','Christiansborg Palace':'คริสเตียนส์บอร์ แพลเลซ',
+ 'Vesterbrogade':'เวสเตอร์โบร กาเดอ','Tivoli Gardens':'ทิโวลี การ์เดินส์','Tivoli Lake':'ทิโวลี เลก',
+ 'Nimb Water Fountains':'นิมบ์ วอเทอร์ เฟาน์เทินส์','Fireflies':'ไฟร์ฟลายส์','Magical Christmas Animation':'แมจิคัล คริสต์มาส แอนิเมชัน','Luminous Planets':'ลูมินัส แพลเน็ตส์','Christmas Illuminations':'คริสต์มาส อิลลูมิเนชันส์',
+ 'Vesterbro':'เวสเตอร์โบร','Kongens Enghave':'คองเงินส์ เองฮาเวอ','Colbjørnsensgade':'คอลเบียวร์นเซินส์กาเดอ','Carlsberg St.':'คาร์ลส์แบร์ สแตโชน','Carlsberg Byen':'คาร์ลส์แบร์ บือเอิน','Dampfærgevej':'ดัมแฟร์เกอไว',
+ 'Go Nordic Cruiseline':'โก นอร์ดิก ครูซไลน์','Nordic Pearl':'นอร์ดิก เพิร์ล','Skagerak':'สกาเกอรัก','Skagerrak':'สกาเกอรัก',
+ 'Oslo Central':'ออสโล เซ็นทรัล','Oslo S':'อุสลู เอส','Oslo sentralstasjon':'อุสลู เซนทราลสตาโชน','Bjørvika':'เบียวร์วีกา','Comfort Hotel Grand Central':'คอมฟอร์ต โฮเทล แกรนด์ เซ็นทรัล',
+ 'Operahuset i Oslo':'โอเปราฮูเซอ อี อุสลู','Oslo Opera House':'ออสโล โอเปรา เฮาส์','Deichman Bjørvika Library':'ไดช์มัน เบียวร์วีกา ไลบรารี','Vigeland Park':'วีเกอลัน พาร์ก','Vigelandsparken':'วีเกอลันส์พาร์เคิน','Frognerparken':'ฟรองเนอร์พาร์เคิน',
+ 'Vy Bus4You':'วือ บัส โฟร์ ยู','Vy':'วือ','Göteborg C':'เยอเตอบอร์ย เซ','Göteborg Centralstation':'เยอเตอบอร์ย เซนทราลสตาโชน','Nils Ericsonterminalen':'นิลส์ เอริกซอนเทอร์มินาเลิน','Hyatt Place Gothenburg Central':'ไฮแอท เพลส กอเธนเบิร์ก เซ็นทรัล',
+ 'Gustav Adolfs torg':'กุสตาฟ อาดอล์ฟส์ ทอร์ย','Haga':'ฮากา','Göteborgs konstmuseum':'เยอเตอบอร์ยส์ คอนสต์มูเซอุม','Gothenburg Museum of Art':'กอเธนเบิร์ก มิวเซียม ออฟ อาร์ต','Avenyn':'อาเวอนืน',
+ 'Helsingborg C':'เฮลซิงบอร์ย เซ','Helsingborg färjeterminal':'เฮลซิงบอร์ย แฟร์เยเทอร์มินาล','Helsingør St.':'เฮลซิงเออร์ สแตโชน','Kulturværftet':'คุลทัวร์แวร์ฟเทิท','Kystbanen':'คืสต์บาเนิน',
+ 'Comfort Hotel Vesterbro':'คอมฟอร์ต โฮเทล เวสเตอร์โบร','Comfort Vesterbro':'คอมฟอร์ต เวสเตอร์โบร','Rådhuspladsen':'รอฮูสพลัสเซิน','Frederiksberggade':'เฟรเดอริกส์แบร์กาเดอ','Amagertorv':'อามาเออร์ทอร์ว',
+ 'Netto-Bådene Nyhavn':'เน็ตโต โบเดอเนอ นือฮาวน์','Glyptotek':'กลืปโตเทก','Glyptoteket':'กลืปโตเทเกิท',
+ 'Operaen':'โอเปราเอิน','Nytårsaften':'นือทอร์สอัฟเทิน','Juleaften':'ยูเลออัฟเทิน','Jul':'ยูล','København':'เคอเบินฮาวน์','Copenhagen':'โคเปนเฮเกน','Gothenburg':'กอเธนเบิร์ก','Aarhus':'ออร์ฮูส','Odense':'โอเดนเซอ',
+ 'Palmyra':'พัลไมรา','Cyprus':'ไซปรัส','Etruria':'อีทรูเรีย','Parthian':'พาร์เธียน','Behind the Façade':'บีไฮนด์ เดอะ ฟาซาด','Winter Garden':'วินเทอร์ การ์เดิน','Roof Terrace':'รูฟ เทอร์เรซ','Animals Take the Stage':'แอนิมัลส์ เทก เดอะ สเตจ','First Impressions':'เฟิร์สต์ อิมเพรสชันส์'
+};
+// Map place aliases to the corresponding complete existing R20 narrative, not an invented summary.
+// The same narrative is reused in a popup and its original story; no new travel plan is stored.
+const NOTE_TERMS={
+ n07:['H.C. Andersens Hus','H.C. Andersen’s House',"H.C. Andersen's House"],
+ n08:['Odense ZOO'],n10:['Den Gamle By'],n11:['ARoS','ARoS Aarhus Kunstmuseum','Your rainbow panorama'],n12:['As Seen Below: The Dome, a Skyspace'],
+ n13:['Aarhus Domkirke','Aarhus Cathedral'],n14:['Salling Rooftop','Salling Aarhus','Salling','Ryesgade','Søndergade'],n15:['Kongens Have','King’s Garden'],
+ n16:['Rosenborg','Rosenborg Slot','Rosenborg Castle','Crown Jewels','Crown Regalia'],n17:['Amalienborg','Amalienborg Museum','Amalienborg Slotsplads','Changing of the Guard'],
+ n18:['Frederiks Kirke','Marmorkirken','Marble Church'],n19:['Vor Frelsers Kirke','Vor Frelsers Kirke Tårn','Church of Our Saviour'],
+ n20:['Strøget'],n21:['Frederiksborg Slot','Frederiksborg Castle','Frederiksborg'],n22:['Classic Car House'],
+ n24:['Den Sorte Diamant','The Black Diamond','Black Diamond'],n25:['Kastellet'],n26:['Den Lille Havfrue','The Little Mermaid'],
+ n27:['Grundtvigs Kirke','Grundtvig’s Church'],n28:['Christiansborg','Christiansborg Slot','Christiansborg Palace'],
+ n31:['Tivoli','Tivoli Gardens','Tivoli Lake'],n32:['Home of Carlsberg'],n34:['Deichman Bjørvika','Deichman Bjørvika Library'],
+ n35:['Karl Johans gate'],n36:['Oslo Opera House','Operahuset i Oslo'],n37:['MUNCH','MUNCH Museum','The Scream'],n38:['Vigeland Park','Vigelandsparken'],
+ n39:['Gustav Adolfs torg'],n40:['Haga','Haga Nygata'],n41:['Feskekörka'],n42:['Götaplatsen','Poseidon'],n43:['Göteborgs konstmuseum','Gothenburg Museum of Art'],
+ n44:['Kungsportsavenyn','Avenyn'],n46:['Kronborg Slot','Kronborg Castle','Kronborg','Elsinore','Hamlet'],n48:['Nyhavn'],n49:['Christiania'],
+ n50:['Netto-Bådene','Netto-Bådene Nyhavn'],n51:['Ny Carlsberg Glyptotek','Glyptotek','Glyptoteket'],
+ n52:['Behind the Façade','Winter Garden','Roof Terrace'],n53:['The Power of Fashion in the Roman Empire','The Power of Fashion'],
+ n57:['Palmyra','Cyprus','Etruria'],n58:['Animals Take the Stage'],n63:['First Impressions'],
+ 'canal-01':['Holmens Kirke'],'canal-02':['Børsen'],'canal-03':['Nationalbanken'],'canal-04':['Udenrigsministeriet'],'canal-06':['Holmen'],'canal-07':['Operaen','Copenhagen Opera House'],'canal-08':['Mastekranen'],'canal-09':['Langelinie'],
+ 'canal-13':['Christianshavns Kanal'],'canal-15':['Frederiksholms Kanal'],'canal-16':['Tøjhusmuseet','Danish War Museum'],'canal-17':['Thorvaldsens Museum'],'canal-18':['Gammel Strand']
+};
+const PLACE_ALIASES={
+ 'H.C. Andersen’s House':'H.C. Andersens Hus',"H.C. Andersen's House":'H.C. Andersens Hus','Aarhus Cathedral':'Aarhus Domkirke','King’s Garden':'Kongens Have','Rosenborg Castle':'Rosenborg Slot','Church of Our Saviour':'Vor Frelsers Kirke','Frederiksborg Castle':'Frederiksborg Slot','Grundtvig’s Church':'Grundtvigs Kirke','Kronborg Castle':'Kronborg Slot','Kronborg':'Kronborg Slot'
+};
+Object.assign(EXTRA_READINGS,{
+ 'Aarhus Cathedral':'ออร์ฮูส คะธีดรัล','King’s Garden':'คิงส์ การ์เดิน','Crown Jewels':'คราวน์ จูเอลส์','Crown Regalia':'คราวน์ รีกาเลีย','Changing of the Guard':'เชนจิง ออฟ เดอะ การ์ด',
+ 'Church of Our Saviour':'เชิร์ช ออฟ เอาร์ เซเวียร์','Frederiksborg Castle':'เฟรเดอริกส์บอร์ คาสเซิล','Frederiksborg':'เฟรเดอริกส์บอร์','The Little Mermaid':'เดอะ ลิตเทิล เมอร์เมด','Grundtvig’s Church':'กรุนท์วีส์ เชิร์ช',
+ 'MUNCH Museum':'มุงค์ มิวเซียม','The Scream':'เดอะ สครีม','Poseidon':'โพไซดอน','Kronborg Castle':'ครอนบอร์ คาสเซิล','Kronborg':'ครอนบอร์','Elsinore':'เอลซินอร์','Hamlet':'แฮมเล็ต',
+ 'Copenhagen Opera House':'โคเปนเฮเกน โอเปรา เฮาส์','Danish War Museum':'เดนิช วอร์ มิวเซียม','The Power of Fashion in the Roman Empire':'เดอะ พาวเวอร์ ออฟ แฟชั่น อิน เดอะ โรมัน เอ็มไพร์','The Power of Fashion':'เดอะ พาวเวอร์ ออฟ แฟชั่น',
+ 'As Seen Below: The Dome, a Skyspace':'แอส ซีน บิโลว์ เดอะ โดม อะ สกายสเปซ','Your rainbow panorama':'ยัวร์ เรนโบว์ พาโนรามา'
+});
+const WEB={
+ dsb:['Regional & Inter City trains — VisitCopenhagen','https://www.visitcopenhagen.com/copenhagen/planning/regional-inter-city-trains-gdk499008'],
+ db:['Das bedeuten die Symbole im Fahrplan — Deutsche Bahn','https://www.bahn.de/service/fahrplaene/fahrplan-symbole-erklaerung'],
+ transport:['Apps for your journey — DOT','https://dinoffentligetransport.dk/en/find-tickets/apps-for-your-journey'],
+ journey:['Rejseplanen — Journey planner','https://rejseplanen.dk/bin/query.exe/en'],
+ palace:['The historical rooms and halls — Royal Danish Collection','https://denkongeligesamling.dk/en/christiansborg-palace/interior-and-objects/'],
+ ar:['As Seen Below — ARoS','https://www.aros.dk/en/skyspace'],
+ fashion:['The Power of Fashion in the Roman Empire — Glyptoteket','https://glyptoteket.com/exhibitions/current-exhibitions/power-fashion'],
+ roman:['Marble statue of a togatus — The Met','https://www.metmuseum.org/art/collection/search/247105'],
+ gothic:['Gothic Art — The Met','https://www.metmuseum.org/essays/gothic-art'],
+ ren:['The Rediscovery of Classical Antiquity — The Met','https://www.metmuseum.org/essays/the-rediscovery-of-classical-antiquity'],
+ baroque:['Baroque Rome — The Met','https://www.metmuseum.org/essays/baroque-rome'],
+ neo:['Neoclassicism — The Met','https://www.metmuseum.org/fr/essays/neoclassicism'],
+ imp:['Impressionism: Art and Modernity — The Met','https://www.metmuseum.org/es/essays/impressionism-art-and-modernity']
+};
+function defineTerm(term,pron,th,en,doTh,doEn,sources){
+ GLOSSARY[term.toLowerCase()]={pron,th,en,doTh,doEn,sources};
+}
+defineTerm('Twilight','ทไวไลต์','ในงาน As Seen Below คำนี้หมายถึงช่วงที่ท้องฟ้าเปลี่ยนจากกลางวันเป็นกลางคืนหรือกลับกัน ศิลปินใช้แสงสีภายในโดมร่วมกับช่องเปิดที่เห็นท้องฟ้าจริง เพื่อทำให้เรารู้สึกว่าสีของท้องฟ้าเปลี่ยนไปแม้ไม่มีสิ่งใดแต่งสีท้องฟ้าจริง ๆ','In As Seen Below, Twilight is a sunrise or sunset session in the open-aperture dome. Interior colours change the way the sky is perceived.','ให้แยกชื่อรอบนี้จาก Colour Shift และตรวจเวลานัดพบในตั๋วของตนเอง ระหว่างชมลองมองขอบช่องเปิดกับผนังพร้อมกัน','Distinguish it from Colour Shift, follow your ticket’s meeting instructions and compare the sky with the surrounding wall.',[WEB.ar]);
+defineTerm('Hbf','เฮาพท์บานโฮฟ','อักษรย่อของ Hauptbahnhof ภาษาเยอรมัน หมายถึงสถานีรถไฟหลักของเมือง ไม่ใช่หมายเลขขบวนรถไฟ','German abbreviation for Hauptbahnhof, the main railway station, not a train number.','เมื่อดูจอหรือแผนที่ให้ใช้ชื่อเมืองตามด้วย Hbf และตรวจรางที่ขบวนของเราจะออก','Look for the city plus Hbf on signs, and check your train’s departure track.',[WEB.db]);
+defineTerm('Hauptbahnhof','เฮาพท์บานโฮฟ','สถานีรถไฟหลักของเมืองในภาษาเยอรมัน มักเห็นชื่อแบบย่อว่า Hbf ในแอปและบนจอประกาศ','German word for the main railway station, often abbreviated Hbf.','ตรวจชื่อเมือง หมายเลขขบวน และราง ไม่ควรสับสนชื่อสถานีกับชื่อขบวน','Check city, train number and track.',[WEB.db]);
+defineTerm('ECE','อีซีอี','ย่อมาจาก Eurocity Express เป็นประเภทขบวนรถไฟทางไกลข้ามประเทศของ Deutsche Bahn ส่วนตัวเลขหลังอักษรย่อเป็นหมายเลขขบวน','Eurocity Express: a Deutsche Bahn long-distance international train category. The following number identifies the train.','ดูตัวอักษรและเลขขบวนให้ตรงกับตั๋ว หากมีการเปลี่ยนขบวนให้สอบถามพนักงานเรื่องสิทธิ์เดินทางก่อนซื้อเพิ่ม','Match the train category and number to your ticket; ask staff about onward validity if the train changes.',[WEB.db]);
+defineTerm('IC','ไอซี','ย่อมาจาก InterCity เป็นขบวนรถไฟที่เชื่อมเมืองสำคัญ ตัวเลขต่อท้าย เช่น IC หมายเลขต่าง ๆ ใช้ระบุขบวน ไม่ใช่หมายเลขรางหรือที่นั่ง','InterCity trains link cities. The number following IC identifies the train, not the track or seat.','ตรวจเลขขบวน ปลายทาง เวลาจริง และเลขรางบนจอ หากตั๋วมีข้อมูลที่นั่งให้ตรวจแยกอีกครั้ง','Check train number, destination, live departure track and any separately stated seat details.',[WEB.dsb,WEB.db]);
+defineTerm('RE','อาร์อี','ตัวย่อประเภทขบวนรถไฟ ใช้เป็นส่วนหนึ่งของเลขขบวนในการเดินทาง อย่าสับสนเลขขบวนกับหมายเลขชานชาลา','Train-category abbreviation used as part of a service number; it is not the platform number.','ใช้ประเภทและเลขขบวนตามแผนที่มีอยู่ แล้วตรวจจอจริง ไม่ตีความอักษรย่อว่าเป็นสิทธิ์ใช้ตั๋ว','Use the recorded service number and verify the live board; the abbreviation does not establish ticket validity.',[WEB.db,WEB.dsb]);
+defineTerm('S-tog','เอส ท็อก','ระบบรถไฟชานเมืองในบริเวณกรุงโคเปนเฮเกน มีสายที่กำกับด้วยตัวอักษร เช่น A หรือ B ต่างจากรถไฟระหว่างเมืองที่ใช้รหัสขบวน','The Copenhagen suburban railway system, with lettered lines such as A and B, distinct from InterCity services.','ตรวจตัวอักษรสาย ปลายทาง และสถานีที่จะลง ไม่จำเป็นต้องตีความว่าตั๋วที่มีใช้ได้กับทุกสายโดยอัตโนมัติ','Check line letter, destination and stop; verify your ticket separately.',[WEB.journey,WEB.transport]);
+defineTerm('Rejseplanen','ไรเซอแพลนเนน','เครื่องมือวางแผนการเดินทางสาธารณะในเดนมาร์ก ใช้ดูว่าต้องขึ้นรถอะไร เปลี่ยนรถที่ไหน และควรลงป้ายใด การเห็นเส้นทางในแอปไม่ได้หมายความว่าซื้อตั๋วแล้ว','Denmark’s public transport journey planner; it shows routes, transfers and stops, not proof of ticket purchase.','ค้นหาชื่อจุดเริ่มและปลายทางตามชื่อจริงบนแผนที่ แล้วดูข้อมูลล่าสุดที่จอหรือแอปก่อนขึ้นรถ','Search using the real stop names and recheck live information before boarding.',[WEB.journey]);
+defineTerm('Rejsekort','ไรเซอคอร์ต','ระบบชำระค่าเดินทางสาธารณะของเดนมาร์ก ในรูปแบบแอปจะมีการเช็กอินและเช็กเอาต์เพื่อบันทึกการเดินทาง ไม่ใช่พาสท่องเที่ยวแบบเข้าชมพิพิธภัณฑ์รวม','Danish public transport fare system. The app uses check-in and check-out to record travel, rather than being a museum sightseeing pass.','เปิดดูเงื่อนไขและสถานะการใช้งานจริงในแอปของตนเอง ยังไม่ถือว่าใช้ได้หากไม่ผ่านการตั้งค่าหรือยืนยันตามที่ผู้ให้บริการกำหนด','Check actual app setup and fare conditions; do not assume eligibility or availability.',[WEB.transport]);
+defineTerm('Rejsebillet','ไรเซอบิลเลิท','แอปสำหรับค้นหาและซื้อตั๋วเดินทางสาธารณะในเดนมาร์ก ต่างจากวิธีเช็กอินและเช็กเอาต์ใน Rejsekort','Danish public transport ticket-purchase app, distinct from Rejsekort check-in/check-out.','เลือกต้นทาง ปลายทาง ผู้เดินทาง และเงื่อนไขตามตั๋วจริงก่อนชำระเงิน','Check route, passengers and ticket conditions before paying.',[WEB.transport]);
+defineTerm('Kystbanen','คืสต์บาเนิน','ชื่อทางรถไฟสายชายฝั่งที่เชื่อม København H กับ Helsingør สถานีตามเส้นทางมีหลายแห่ง ชื่อนี้บอกแนวเส้นทาง ไม่ใช่เลขขบวน','Coastal railway connecting Copenhagen Central and Helsingør. The name identifies the line, not a train number.','ดูเที่ยวที่ออกจริงและจุดลงตามแผน ตรวจสิทธิ์ตั๋วแยกต่างหาก','Check actual departure and destination and confirm ticket validity separately.',[['Snekkersten Station — DSB','https://www.dsb.dk/stationer/snekkersten']]);
+defineTerm('färjeterminal','แฟร์เยเทอร์มินาล','คำภาษาสวีเดนหมายถึงอาคารหรือพื้นที่ท่าเรือสำหรับผู้โดยสารเรือข้ามฟาก ไม่ใช่ชานชาลารถไฟ แม้สถานีรถไฟและท่าเรือจะอยู่ใกล้กันก็ตาม','Swedish for ferry terminal, the passenger boarding area for ferries, not a train platform.','มองหาป้ายเรือข้ามฟากและตรวจปลายทางที่ท่าเรือ','Look for ferry signs and confirm the destination at the terminal.',[['Ferries and ports — Øresundslinjen','https://www.oresundslinjen.com/about-us/ferries-and-ports']]);
+defineTerm('Øresundslinjen','เออเรอซุนส์ลินเยิน','ชื่อผู้ให้บริการเรือข้ามช่องแคบ Øresund ระหว่าง Helsingør ฝั่งเดนมาร์กกับ Helsingborg ฝั่งสวีเดน ทั้งสองเมืองมีชื่อคล้ายกันแต่เป็นคนละประเทศ','Ferry operator crossing Øresund between Helsingør, Denmark, and Helsingborg, Sweden. The cities are in different countries.','ตรวจว่าท่าเรือและทิศทางที่กำลังขึ้นตรงกับปลายทางของตนเอง ก่อนพิจารณาซื้อตั๋ว','Verify the departure terminal and direction before buying a ticket.',[['Ferries and ports — Øresundslinjen','https://www.oresundslinjen.com/about-us/ferries-and-ports']]);
+defineTerm('Øresund','เออเรอซุนด์','ช่องแคบระหว่างเดนมาร์กกับสวีเดน เมือง Helsingør และ Helsingborg อยู่คนละฝั่งของช่องแคบ ช่วยอธิบายว่าทำไมปราสาทริมทะเลและเส้นทางเรือในภูมิภาคนี้จึงสำคัญ','The strait between Denmark and Sweden. Helsingør and Helsingborg stand on opposite shores, explaining the historical significance of the coastal castles and ferry route.','ลองสังเกตว่ามองเห็นฝั่งตรงข้ามจากบริเวณท่าเรือได้หรือไม่ ทั้งนี้ขึ้นกับทัศนวิสัย','Look for the opposite shore when visibility allows.',[['Ferries and ports — Øresundslinjen','https://www.oresundslinjen.com/about-us/ferries-and-ports'],['Kronborg Castle — UNESCO','https://whc.unesco.org/en/list/696/']]);
+defineTerm('Musikandagt','มูซิกอันดักต์','คำภาษาเดนมาร์กหมายถึงศาสนกิจหรือช่วงใคร่ครวญความเชื่อที่ใช้ดนตรีเป็นส่วนสำคัญ โบสถ์ Grundtvigs Kirke อธิบายว่ากิจกรรมมีดนตรีออร์แกน การสะท้อนความคิด และการร้องเพลงสวดร่วมกัน จึงไม่ใช่คอนเสิร์ตเพื่อความบันเทิงอย่างเดียว','A musical devotional gathering. Grundtvigs Kirke describes organ music, reflection and communal hymns, so it is not simply a concert.','นั่งฟังอย่างสุภาพ ไม่รบกวนผู้ร่วมศาสนกิจ และปฏิบัติตามคำแนะนำของโบสถ์','Listen quietly, respect worshippers and follow the church’s instructions.',[['Musikandagt — Grundtvigs Kirke','https://www.grundtvigskirke.dk/musik/musikandagter']]);
+defineTerm('Royal Stables','รอยัล สเตเบิลส์','คอกม้าหลวงช่วยให้เข้าใจว่าในอดีตก่อนมีรถยนต์ ม้าและรถม้าเป็นส่วนสำคัญของการเดินทางและพิธีการราชสำนัก นอกจากพาหนะแล้ว เครื่องแต่งกายและอุปกรณ์ม้ายังแสดงความเป็นทางการของพิธีด้วย','The Royal Stables explain the importance of horses and carriages in court transport and ceremony before cars. Equipment and presentation also signal the formality of royal events.','สังเกตรถม้า เครื่องเทียมม้า และการจัดพื้นที่ ดูป้ายประกอบเพื่อแยกของที่ใช้จริงจากสิ่งที่จัดแสดง','Look at carriages, harnesses and the arrangement of the stable; consult labels for each object.',[WEB.palace]);
+defineTerm('Royal Kitchen','รอยัล คิทเชิน','ครัวหลวงเป็นพื้นที่เบื้องหลังพิธีและงานเลี้ยงของราชสำนัก ช่วยให้เห็นว่าการรับรองแขกสำคัญไม่ได้มีเฉพาะกษัตริย์หรือห้องโถงงดงาม แต่ต้องอาศัยผู้เตรียมอาหาร อุปกรณ์ และการจัดการจำนวนมาก','The Royal Kitchen reveals the labour behind court banquets: cooks, equipment, provisioning and coordination made ceremonial hospitality possible.','สังเกตขนาดเครื่องครัว พื้นที่จัดเตรียม และป้ายที่เล่าการทำงานเบื้องหลัง','Notice the scale of utensils, preparation areas and interpretation of service work.',[WEB.palace]);
+defineTerm('Royal Reception Rooms','รอยัล รีเซพชัน รูมส์','ห้องรับรองหลวงคือพื้นที่ที่ราชวงศ์ใช้ปฏิบัติหน้าที่ของรัฐและรับรองแขก ไม่ใช่ห้องนั่งเล่นส่วนตัว การตกแต่ง ห้องต่อเนื่อง และสิ่งของพิธีการสื่อเกียรติยศและความสัมพันธ์ระหว่างรัฐ','The Royal Reception Rooms are used for state functions and official hospitality, rather than private living rooms. Their decoration conveys status and diplomatic ceremony.','สังเกตความแตกต่างของห้องรับรองกับห้องพักส่วนตัว และอ่านความหมายของพรมหรือภาพประดับผ่านป้าย','Compare ceremonial and private spaces and read the interpretation of tapestries and decoration.',[WEB.palace]);
+defineTerm('Great Hall','เกรต ฮอลล์','ห้องโถงใหญ่ของ Christiansborg เป็นพื้นที่พิธีการ ภายในมีพรมแขวนผนังซึ่งเล่าเรื่องประวัติศาสตร์เดนมาร์กผ่านภาพหลายยุค พรมไม่ใช่หลักฐานภาพถ่ายจากเหตุการณ์เก่า แต่เป็นการตีความประวัติศาสตร์ผ่านงานศิลปะ','The Great Hall at Christiansborg is a ceremonial space with tapestries that interpret Danish history across periods. They are artworks, not documentary photographs of past events.','มองหาฉากและบุคคลจากยุคต่าง ๆ แล้วอ่านป้ายเพื่อเข้าใจเรื่องที่ศิลปินเลือกเล่า','Look for scenes from different periods and read the labels to understand the historical interpretation.',[WEB.palace,['Bjørn Nørgaard’s tapestries — Royal Danish Collection','https://denkongeligesamling.dk/en/christiansborg-palace/the-palaces-history/bjoern-noergaards-tapestries/']]);
+defineTerm('Ruins','รูอินส์','ในบริบท Christiansborg หมายถึงซากสิ่งก่อสร้างในชั้นใต้ดินจากอาคารที่เกิดก่อนพระราชวังปัจจุบัน แสดงว่าพื้นที่นี้ผ่านการสร้างและเปลี่ยนแปลงหลายครั้ง ไม่ใช่เพียงซากห้องของอาคารบนดินที่เห็นในวันนี้','At Christiansborg, the Ruins are remains of earlier structures beneath the present palace, showing how the site changed across centuries.','สังเกตระดับพื้น ร่องรอยกำแพง และคำอธิบายว่าแต่ละส่วนเป็นของอาคารยุคใด','Observe levels, wall remains and labels identifying different phases.',[['The ruins under Christiansborg Palace — Royal Danish Collection','https://denkongeligesamling.dk/en/christiansborg-palace/interior-and-objects/the-ruins-under-christiansborg-palace/']]);
+defineTerm('Fabergé','ฟาแบร์เช','ชื่อที่สัมพันธ์กับงานช่างอัญมณีของราชสำนักรัสเซีย สิ่งของประเภทนี้มีคุณค่าจากฝีมือ วัสดุ และบริบทการมอบของขวัญหรือสะสมในราชวงศ์ ไม่ใช่เพียงเครื่องประดับราคาแพง','Name associated with Russian imperial jewellery and decorative art. Objects can reveal craftsmanship, materials and the culture of court gifts and collecting.','มองหาป้ายที่ระบุวัสดุ ผู้ออกแบบ และที่มา อย่าอนุมานว่างานทุกชิ้นเป็นไข่อีสเตอร์หรือเป็นของราชวงศ์โดยไม่อ่านป้าย','Read labels for materials, maker and provenance; not every object is an imperial Easter egg.',[['Amalienborg Museum — Royal Danish Collection','https://denkongeligesamling.dk/en/amalienborg-museum']]);
+defineTerm('Nimb','นิมบ์','อาคารสีขาวใน Tivoli ที่มีรูปแบบสถาปัตยกรรมแบบมัวร์ คำนี้ใช้เรียกโรงแรมและร้านอาหารภายในกลุ่มอาคาร ไม่ได้หมายถึงชื่อเครื่องเล่น รูปร่างซุ้มโค้งและยอดประดับช่วยให้ตัวอาคารโดดเด่น','The white Moorish-style palace in Tivoli houses the Nimb boutique hotel and dining venues; Nimb is not a ride.','สังเกตซุ้มโค้งและยอดประดับจากพื้นที่ที่เปิดให้ชม การเห็นอาคารจากสวนไม่ได้ยืนยันสิทธิ์เข้าพื้นที่โรงแรมหรือร้านอาหาร','Notice the arches and ornament from accessible areas; seeing the building does not establish access to the hotel or restaurants.',[['Nimb — Tivoli','https://www.tivoli.dk/en/venues/nimb']]);
+defineTerm('Elephant Gate','เอเลเฟินต์ เกต','ประตูช้างเป็นจุดสังเกตของย่านโรงเบียร์ Carlsberg เดิม ตัวประตูใช้รูปช้างหินเป็นส่วนประกอบอาคาร จึงช่วยให้มองเห็นว่าผู้สร้างใช้สถาปัตยกรรมและสัญลักษณ์สร้างเอกลักษณ์ให้พื้นที่อุตสาหกรรม','A distinctive gate in the former brewery district, using stone elephants as architectural supports and iconography.','ลองสังเกตว่ารูปช้างสัมพันธ์กับช่องทางเข้าและโครงอาคารอย่างไร','Look at how the elephants relate to the gateway and building structure.',[['Guide to the Carlsberg City District — Home of Carlsberg','https://homeofcarlsberg.com/stories/guide-to-carlsberg-byen/']]);
+defineTerm('Juleaften','ยูเลออัฟเทิน','คืนก่อนวันคริสต์มาสในภาษาเดนมาร์ก ตามประเพณีเดนมาร์ก การฉลองคริสต์มาสของครอบครัวมักให้ความสำคัญกับช่วงเย็นวันที่ 24 ธันวาคม เช่น กินอาหารร่วมกันและแลกของขวัญ ขนบแต่ละครอบครัวอาจแตกต่างกัน','Danish Christmas Eve. Family celebrations commonly emphasise the evening of 24 December, with meals and gifts; every family may practise differently.','ร่วมกิจกรรมตามที่ครอบครัวนัดหมาย ไม่ควรคาดว่าทุกบ้านมีธรรมเนียมเหมือนกัน','Follow the family’s arrangements rather than assuming every household follows the same customs.',[['Christmas traditions in Denmark — VisitDenmark','https://www.visitdenmark.com/denmark/inspiration/christmas/traditions']]);
+defineTerm('Jul','ยูล','คำภาษาเดนมาร์กหมายถึงคริสต์มาสและช่วงเทศกาลที่เกี่ยวข้องกับคริสต์มาส ไม่จำกัดเฉพาะกิจกรรมในโบสถ์ เพราะมีทั้งประเพณีทางศาสนาและธรรมเนียมครอบครัว','Danish word for Christmas and the Christmas season, including both religious and household customs.','สังเกตการตกแต่งและประเพณีของบ้านที่ไปเยือนโดยไม่เหมารวมว่าเป็นธรรมเนียมของทุกคน','Observe the particular household’s customs without generalising.',[['Christmas traditions in Denmark — VisitDenmark','https://www.visitdenmark.com/denmark/inspiration/christmas/traditions']]);
+defineTerm('Nytårsaften','นือทอร์สอัฟเทิน','หมายถึงคืนส่งท้ายปีเก่าในภาษาเดนมาร์ก เป็นช่วงเปลี่ยนจากปีเก่าสู่ปีใหม่ ธรรมเนียมฉลองแตกต่างกันตามครอบครัวและสถานที่','Danish for New Year’s Eve, marking the transition into the new year; customs vary.','','',[['Spend New Year’s Eve in Denmark — VisitDenmark','https://www.visitdenmark.com/denmark/inspiration/seasons/new-years-eve']]);
+defineTerm('Tax Refund','แท็กซ์ รีฟันด์','การขอคืนภาษีมูลค่าเพิ่มบางส่วนจากสินค้าที่เข้าเงื่อนไขเมื่อเดินทางออกจากสหภาพยุโรป ผู้เดินทางต้องมีคุณสมบัติและเอกสารตามที่กำหนด ไม่ใช่ส่วนลดที่ได้อัตโนมัติจากทุกใบเสร็จ','A potential VAT refund for eligible goods when leaving the EU; eligibility and documentation must be checked. Not every receipt qualifies.','เก็บใบเสร็จและเอกสารจากร้านค้า แยกสินค้าที่อาจต้องแสดงต่อเจ้าหน้าที่ และตรวจขั้นตอนของผู้ให้บริการจริงก่อนโหลดกระเป๋า','Keep receipts and shop paperwork, identify goods that may need inspection, and verify the actual process before checking luggage.',[['VAT refunds in Copenhagen Airport','https://www.cph.dk/en/shopping-dining/shopping-options/customs-regulations-vat-refunds']]);
+defineTerm('Gothic','กอทิก','ศิลปะและสถาปัตยกรรมยุโรปยุคกลางรูปแบบหนึ่ง ซึ่งโบสถ์ขนาดใหญ่จำนวนมากใช้ซุ้มโค้งแหลม โครงสร้างที่เน้นความสูง และหน้าต่างขนาดใหญ่เพื่อสร้างพื้นที่ที่สว่างและสูงโปร่ง ความคล้ายภายนอกอย่างเดียวไม่ได้หมายความว่าอาคารต้องสร้างในยุคกลาง เช่น โบสถ์สมัยใหม่อาจนำรูปแบบนี้มาปรับใช้','A medieval European architectural and artistic style associated with pointed arches, height and large windows. Later buildings may revive Gothic forms without being medieval themselves.','สังเกตโค้งแหลม แนวเสา หน้าต่าง และความสูงของเพดาน แล้วอ่านประวัติการก่อสร้างเพื่อแยกยุคจริงกับการอ้างอิงรูปแบบ','Compare the arches, vertical lines, windows and roof height; read building history to distinguish original Gothic from later revival.',[WEB.gothic]);
+defineTerm('Renaissance','เรอเนซองส์','ยุคฟื้นฟูศิลปวิทยาในยุโรปคือช่วงที่ศิลปินและนักคิดหันมาศึกษาแบบอย่างกรีกและโรมันโบราณ ตลอดจนสัดส่วนของร่างกายมนุษย์และระเบียบของอาคาร ความรู้เหล่านี้ถูกนำมาประยุกต์กับราชสำนักและสังคมยุคใหม่ ไม่ใช่การคัดลอกอาคารโบราณตรง ๆ','The Renaissance saw renewed study of classical antiquity, human proportion and ordered composition, adapted by artists and patrons to their own society.','มองหาการจัดองค์ประกอบที่มีระเบียบ รูปทรงสัดส่วน และรายละเอียดอาคาร แต่ใช้ป้ายสถานที่ยืนยันว่ายุคใด','Look for ordered composition and proportion, and confirm the building’s period from its interpretation.',[WEB.ren]);
+defineTerm('Medieval','มีเดียเวิล','คำภาษาอังกฤษหมายถึงยุคกลางของยุโรป เป็นช่วงกว้างหลายร้อยปีระหว่างโลกโบราณกับยุคใหม่ตอนต้น ในยุคนั้นศาสนาคริสต์ ราชวงศ์ และสถาบันท้องถิ่นมีบทบาทสำคัญต่อการก่อสร้างและการใช้พื้นที่','English term for the European Middle Ages, a broad period between antiquity and the early modern era. Religion, rulers and local institutions shaped buildings and society.','อย่าเข้าใจว่าโบสถ์หรือปราสาททุกแห่งที่หน้าตาเก่ามาจากยุคกลาง เพราะอาคารอาจมีการสร้างใหม่และบูรณะหลายครั้ง','Do not assume every old-looking church or castle is medieval; buildings can be rebuilt and restored.',[WEB.gothic]);
+defineTerm('Baroque','บาโรก','ศิลปะและสถาปัตยกรรมที่เน้นการเคลื่อนไหว ความยิ่งใหญ่ และการใช้แสงหรือพื้นที่เพื่อสร้างอารมณ์ เกิดขึ้นในบริบทศาสนาและการอุปถัมภ์ของชนชั้นนำในยุโรป รูปแบบนี้สื่อพลังและความสำคัญของผู้ว่าจ้างอาคารหรือผลงาน','A style using movement, grandeur and dramatic treatment of light and space, shaped by religious and elite patronage.','ลองเปรียบเทียบห้องหรืออาคารที่ประดับอย่างมีจังหวะและสร้างความรู้สึกอลังการกับรูปแบบที่เคร่งครัดเรื่องสัดส่วน','Compare dramatic ornament and spatial effects with more restrained compositions.',[WEB.baroque]);
+defineTerm('Neoclassicism','นีโอคลาสซิซึม','แนวศิลปะที่หันกลับไปศึกษารูปแบบกรีกและโรมันโบราณอีกครั้ง โดยมักให้ความสำคัญกับความเรียบ สัดส่วน และท่าทางที่สื่อคุณธรรมตามอุดมคติ ต่างจากการสร้างงานในยุคกรีกหรือโรมันจริงเพราะเป็นการตีความจากยุคหลัง','A later revival of classical Greek and Roman models, often emphasising clarity, proportion and idealised conduct. It is not ancient classical art itself.','เปรียบเทียบรูปปั้นในพิพิธภัณฑ์กับผลงานยุคโบราณและอ่านวันที่สร้างก่อนสรุปว่าเป็นของยุคใด','Compare later sculptures with ancient works and read dates before identifying their period.',[WEB.neo]);
+defineTerm('Impressionism','อิมเพรสชันนิซึม','แนวศิลปะฝรั่งเศสคริสต์ศตวรรษที่ 19 ที่ให้ความสำคัญกับผลของแสง สี และชีวิตร่วมสมัยในแต่ละขณะ รอยพู่กันที่มองเห็นในภาพไม่ได้แปลว่าศิลปินวาดไม่เสร็จ แต่ช่วยสร้างความรู้สึกของการมองสิ่งหนึ่งในช่วงเวลาหนึ่ง','Nineteenth-century French art exploring light, colour and modern life. Visible brushstrokes can convey a momentary impression rather than an unfinished picture.','ลองมองภาพใกล้ ๆ เพื่อเห็นรอยสี แล้วถอยออกมาดูว่าสีและแสงรวมตัวเป็นภาพอย่างไร','Study the paint marks close up, then step back to see how they combine into an impression.',[WEB.imp]);
+defineTerm('toga','โทกา','ผ้าคลุมขนาดใหญ่ในสังคมโรมันโบราณที่สัมพันธ์กับเครื่องแต่งกายทางการของพลเมืองชายในบริบทเฉพาะ ไม่ใช่เครื่องแต่งกายแบบเดียวของทุกคน ภาพบุคคลที่สวมโทกาอาจบอกบทบาทหรืออุดมคติที่ผู้สร้างต้องการสื่อ','Large draped garment associated with formal dress for Roman male citizens in specific contexts, not everyday clothing for everyone. Portraits in togas can communicate social role and ideals.','มองรอยพับและวิธีคลุมไหล่ เปรียบเทียบกับเสื้อทูนิกด้านใน แล้วอ่านป้ายวัตถุว่าระบุสถานะของบุคคลไว้หรือไม่','Examine the folds and draping, compare with the tunic beneath, and check the object label for social status.',[WEB.roman,WEB.fashion]);
+defineTerm('tunic','ทูนิก','เสื้อของโลกโรมันที่ใช้ได้ทั่วไปกว่าผ้าคลุมโทกา เสื้อทูนิกมีหลายรูปแบบและผู้คนต่างฐานะอาจสวมต่างกัน วัสดุและการตกแต่งจึงช่วยให้เข้าใจบทบาทและสถานะได้ แต่ต้องดูบริบทจากหลักฐานประกอบ','A more widely worn Roman garment than the toga. Tunics varied in material and decoration, which could convey role and status within particular contexts.','สังเกตความยาว รอยพับ และเครื่องประดับ แยกสิ่งที่เห็นจริงบนประติมากรรมออกจากการตีความ','Look at length, folds and decoration; distinguish visible evidence from interpretation.',[WEB.roman,WEB.fashion]);
+defineTerm('Your rainbow panorama','ยัวร์ เรนโบว์ พาโนรามา','ชื่อผลงานทางเดินวงแหวนกระจกสีบนหลังคา ARoS งานของ Olafur Eliasson ให้ผู้ชมเดินมองเมืองผ่านกระจกสีที่เปลี่ยนไปตามตำแหน่งที่ยืน เมืองจริงยังอยู่เหมือนเดิม แต่ประสบการณ์การมองเมืองของแต่ละคนเปลี่ยนไปตามสี แสง และการเคลื่อนตัว','Olafur Eliasson’s circular coloured-glass walkway on the roof of ARoS. The city remains the same while its appearance changes as the viewer moves through coloured light.','ลองมองอาคารเดิมผ่านกระจกคนละสี แล้วสังเกตความรู้สึกที่เปลี่ยนไป ไม่ใช่เพียงถ่ายภาพวิวจากหลังคา','Compare the same building through different colours and observe how perception changes.',[['Your rainbow panorama — ARoS','https://www.aros.dk/en/aros-collection/olafur-eliasson-your-rainbow-panorama-2011/']]);
+defineTerm('Royal Palace Pass','รอยัล แพลเลซ พาส','ตั๋วเข้าชมรวมของ Royal Danish Collection ครอบคลุม Rosenborg Castle, Amalienborg Museum และ Christiansborg Palace ตามเงื่อนไขของผู้ขาย ไม่ใช่ตั๋วเดินทางสาธารณะ และไม่ได้หมายความว่าการจองรอบที่ต้องจองแยกเสร็จแล้ว','A combined admission ticket to Rosenborg, Amalienborg Museum and Christiansborg under the seller’s conditions. It is not a transport ticket or proof of a separate time-slot reservation.','ตรวจสถานะซื้อตั๋ว ระยะเวลาใช้ และรอบเข้าชมที่ต้องจองแยกกับหลักฐานจริงก่อนใช้','Confirm actual purchase, validity and separately required reservations before use.',[['Royal Palace Pass — Royal Danish Collection','https://denkongeligesamling.dk/en/tickets/royal-palace-pass']]);
+defineTerm('Copenhagen Card','โคเปนเฮเกน การ์ด','บัตรท่องเที่ยวของโคเปนเฮเกนที่มีผลิตภัณฑ์หลายประเภท แต่ละประเภทมีรายการสถานที่และขอบเขตการเดินทางต่างกัน จึงควรอ่านชื่อประเภทที่แน่นอนก่อนเปรียบเทียบความคุ้มค่า','Copenhagen’s sightseeing-card family has different products with different attractions and transport inclusions. Check the exact product before comparing value.','อย่าถือว่าบัตรนี้ซื้อแล้วหรือใช้ได้กับทุกรายการในแผน ให้ตรวจบัตรจริงกับเว็บไซต์ของผู้ขาย','Do not assume it has been purchased or covers every itinerary item; check the exact card with the seller.',[['Copenhagen Card — Discover','https://www.copenhagencard.com/view/free-public-transportation?lang=EN']]);
+defineTerm('City Pass','ซิตี้ พาส','ตั๋วเดินทางสาธารณะสำหรับผู้เดินทางในเขตที่กำหนดของโคเปนเฮเกน มีหลายขอบเขตและช่วงเวลา ไม่ใช่บัตรเข้าชมพิพิธภัณฑ์','Public transport pass for specified Copenhagen areas and durations, not museum admission.','ตรวจแผนที่เขต ระยะเวลา และจำนวนผู้ใช้ให้ตรงกับเส้นทางที่เลือกจริง','Verify zones, validity and passengers for the actual route.',[['City Pass — DOT','https://dinoffentligetransport.dk/en/find-tickets/day-tickets/city-pass']]);
+defineTerm('Carry-on','แครีออน','กระเป๋าที่ผู้เดินทางนำติดตัวขึ้นห้องโดยสารเครื่องบิน ต่างจากกระเป๋าที่ส่งโหลดใต้ท้องเครื่อง ในแผนการเดินทางคำนี้ช่วยแยกกลุ่มกระเป๋าที่ต้องอยู่กับผู้เดินทางออกจากกลุ่มที่ฝากไว้','Cabin baggage carried on board, distinct from checked baggage. In a travel plan it distinguishes bags kept with travellers from stored bags.','ตรวจจำนวน ขนาด และน้ำหนักตามตั๋วและกฎของสายการบินจริง รวมทั้งตรวจว่าเก็บเอกสารสำคัญไว้กับตัว','Verify the actual ticket and airline allowances and keep essential travel documents accessible.',[['Cabin Baggage Rules — Emirates','https://www.emirates.com/uk/english/before-you-fly/baggage/cabin-baggage-rules/']]);
+defineTerm('DSB 1','เด เอส เบ หนึ่ง','ชื่อบริการชั้นหนึ่งของ DSB ซึ่งเป็นคนละเรื่องกับการมีเลขที่นั่งสำรอง ตั๋วโดยสารและการสำรองที่นั่งอาจเป็นรายการแยกกันตามผู้ให้บริการและเงื่อนไขตั๋ว','DSB first-class service; this is distinct from having a reserved seat. Fare and reservations may be separate under the applicable conditions.','ใช้เฉพาะสิทธิ์ที่ปรากฏบนตั๋วของตนเอง ตรวจที่นั่งและขบวนแยกกัน','Rely only on your actual ticket and check the reserved seat and train separately.',[['DSB 1’ addon — DSB','https://www.dsb.dk/en/all-tickets/dsb1-addon']]);
+defineTerm('1. Klasse','แอร์สเตอ คลาสเซอ','ภาษาเยอรมันหมายถึงชั้นโดยสารที่หนึ่ง คำนี้บอกชั้นของตั๋ว ไม่ใช่เลขตู้รถหรือเลขที่นั่ง หากต้องการทราบสิทธิ์อื่นต้องอ่านจากเงื่อนไขของตั๋วจริง','German for first class. This identifies the booked class rather than a carriage or seat number; other rights depend on the actual ticket.','ตรวจชั้น รถขบวน ตู้ และที่นั่งตามเอกสารที่มี หากมีความเปลี่ยนแปลงให้ถามพนักงานก่อนชำระเพิ่ม','Check class, train, carriage and seat against your documents; ask staff if changes occur.',[WEB.db]);
+Object.assign(EXTRA_READINGS,{
+ 'Färjeterminal':'แฟร์เยเทอร์มินาล','Helsingborg färjeterminal':'เฮลซิงบอร์ย แฟร์เยเทอร์มินาล','Øresundslinjen':'เออเรอซุนส์ลินเยิน','Øresund':'เออเรอซุนด์','MUNCH Museum':'มุงค์ มิวเซียม',
+ 'Blue Hour':'บลู อาวร์','The Nutcracker':'เดอะ นัตแครกเกอร์','Nordic Pearl':'นอร์ดิก เพิร์ล','Royal Palace Pass':'รอยัล แพลเลซ พาส','Copenhagen Card':'โคเปนเฮเกน การ์ด','City Pass':'ซิตี้ พาส','Bounce':'เบานซ์','DSB Check-in':'เด เอส เบ เช็กอิน','Billetto':'บิเลตโต',
+ 'Københavns Lufthavn':'เคอเบินฮาวน์ส ลุฟต์ฮาวน์','Kastrup':'คาสตรุป','Hovedbanegård':'โฮเวิดบาเนอกอร์ด','Tårn':'ทอร์น','Metro':'เมโทร','Marmorkirken St.':'มาร์มอร์เคียร์เคิน สแตโชน'
+});
+const RELATED_NOTE_IDS={
+ n10:['n03'],n16:['n01','n02'],n17:['n01'],n18:['n03','n04'],n19:['n04'],n21:['n02','n03'],n25:['n02'],n27:['n04'],n28:['n01'],n29:['n01'],n46:['n02'],n51:['n05'],n53:['n05','n66'],
+ 'canal-02':['n02'],'canal-13':['n02'],'canal-19':['n01']
+};
+function noteForTerm(term,card){
+ let id=TERM_NOTES.get(term.toLowerCase());
+ if(term.toLowerCase()==='strøget'&&(page==='d27'||card?.textContent.includes('Aarhus')))id='n14';
+ return id?privateNote(id):null;
+}
+const TERM_NOTES=new Map(Object.entries(NOTE_TERMS).flatMap(([id,terms])=>terms.map(t=>[t.toLowerCase(),id])));
+function privateNote(id){if(!id)return null;return (data?.culturalNotesR20||[]).find(n=>n.id===id)||(data?.canalNotesR20||[]).find(n=>n.id===id)}
+function cleanNoteText(s){return String(s||'').split(/\n\s*(?:แหล่ง(?:อ่านเพิ่มเติม)?\s*:|Official \/ reference source|Sources?\s*:)/i)[0].trim()}
+function noteRefLinks(n){
+ if(!n)return [];
+ return [...new Set([...(n.id==='n05'?[]:(n.sources||[])),...(SUP[n.id]||[])].map(u=>u.replace(/[.,;)]+$/,'')))].filter(u=>/^https:\/\//i.test(u)).map(u=>[sourceName(u),u]);
+}
+function noteParagraphs(s){return cleanNoteText(s).split(/\n+/).filter(Boolean).map(x=>'<p>'+E(x)+'</p>').join('')}
+function sourceBlock(list){const uniq=[...new Map(list.map(x=>[x[1],x])).values()];return uniq.length?'<div class="glossary-sources"><strong>'+msg('แหล่งอ้างอิง','Sources')+'</strong>'+uniq.map(([title,url])=>sourceLink(url,title)).join('')+'</div>':'<p class="note-evidence">'+msg('ยังไม่มีลิงก์ต้นฉบับเฉพาะหัวข้อนี้ใน R20 จึงเป็นข้อมูลที่ต้องตรวจสอบต่อ','No topic-specific primary link is recorded in R20; verification remains pending.')+'</p>'}
+function relatedNotes(id){
+ const notes=(RELATED_NOTE_IDS[id]||[]).map(privateNote).filter(Boolean);
+ if(!notes.length)return '';
+ return '<div class="related-notes">'+notes.map(n=>'<details><summary>'+b('พื้นฐานเพิ่มเติม: '+n.title,'Background: '+n.enTitle)+'</summary>'+noteParagraphs(msg(n.th,n.en))+sourceBlock(noteRefLinks(n))+'</details>').join('')+'</div>';
+}
+for(const [full,short] of [['Hamburg Hbf','Hbf'],['Hamburg Hauptbahnhof','Hauptbahnhof'],['Helsingborg färjeterminal','färjeterminal']]){
+ GLOSSARY[full.toLowerCase()]={...GLOSSARY[short.toLowerCase()],pron:EXTRA_READINGS[full]||(full==='Hamburg Hbf'?'ฮัมบวร์ค เฮาพท์บานโฮฟ':GLOSSARY[short.toLowerCase()].pron)};
+}
+for(const term of ['As Seen Below','Skyspace','Colour Shift','Twilight at Sunset','Twilight','Open Sky','Andelskassen Foyer'])TERM_NOTES.set(term.toLowerCase(),'n12');
+for(const term of ['Royal Stables','Royal Kitchen','Royal Reception Rooms','Great Hall','Ruins'])TERM_NOTES.set(term.toLowerCase(),'n29');
+TERM_NOTES.set('musikandagt','n27');
+GLOSSARY['s-tog'].sources.push(['S-tog network map — DSB','https://www.dsb.dk/globalassets/pdf/koereplaner/s-tog/s27/s-tog-s27.pdf']);
+GLOSSARY['great hall'].sources.unshift(['The Great Hall — Royal Danish Collection','https://denkongeligesamling.dk/en/christiansborg-palace/interior-and-objects/the-great-hall/']);
+
+// Thai concepts get an information icon only (no pronunciation asterisk).
+const THAI_CONCEPTS={
+ 'สมบูรณาญาสิทธิราชย์':'n01','ราชาธิปไตยภายใต้รัฐธรรมนูญ':'n01','เครื่องราชกกุธภัณฑ์':'n16',
+ 'การปฏิรูปศาสนา':'n04','ลูเทอรัน':'n04','เครื่องแต่งกายโรมัน':'n66'
+};
+for(const [term,id] of Object.entries(THAI_CONCEPTS))TERM_NOTES.set(term,id);
+for(const [thai,foreign] of Object.entries({'กอทิก':'gothic','เรอเนซองส์':'renaissance','ยุคฟื้นฟูศิลปวิทยา':'renaissance','บาโรก':'baroque','นีโอคลาสสิก':'neoclassicism','อิมเพรสชันนิสม์':'impressionism','อิมเพรสชันนิซึม':'impressionism','โทกา':'toga','ทูนิก':'tunic'})){
+ GLOSSARY[thai]={...GLOSSARY[foreign],pron:''};
+}
+function makeReadingDictionary(){
  const dict=new Map();
  Object.values(LOCAL_CITIES).forEach(a=>dict.set(a[0].toLowerCase(),a[2]));
  Object.entries(data?.pronunciationsR20||{}).forEach(([k,v])=>{if(v?.th)dict.set(k.toLowerCase(),v.th)});
+ Object.entries(EXTRA_READINGS).forEach(([k,v])=>dict.set(k.toLowerCase(),v));
  Object.entries(GLOSSARY).forEach(([k,v])=>dict.set(k,v.pron));
+ Object.keys(THAI_CONCEPTS).forEach(k=>dict.set(k,''));
+ Object.entries(PLACE_ALIASES).forEach(([k,v])=>{if(!dict.has(k.toLowerCase())&&dict.has(v.toLowerCase()))dict.set(k.toLowerCase(),dict.get(v.toLowerCase()))});
  (companionNames()||[]).forEach(n=>dict.delete(n.toLowerCase()));
+ // Standalone names of people do not get markings. Their named venues remain available.
+ dict.delete('vigeland');
+ return dict;
+}
+function markReadings(root){
+ const dict=makeReadingDictionary();
  const special='.*+?^${}()|[]\\'; const keys=[...dict.keys()].sort((a,b)=>b.length-a.length).map(x=>[...x].map(c=>special.includes(c)?'\\'+c:c).join(''));
  if(!keys.length)return;
  const re=new RegExp('(?<![\\p{Script=Latin}])(?:'+keys.join('|')+')(?![\\p{Script=Latin}])','giu');
- const seen=new Set(),seenGlossary=new WeakMap();
- const cityHeader=root.querySelector('.city-label');if(cityHeader){for(const m of cityHeader.textContent.matchAll(re))seen.add(m[0].toLowerCase())}
+ const seenByScope=new WeakMap();
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;
  while(n=walker.nextNode()){
    const p=n.parentElement;if(!p||p.closest('.pron-star,.pron,.city-label,script,style,input,textarea,select,option,code,button,a,summary,figcaption,.photo-credit-fold,time,.ticket-amount,.evidence-note,.day-sources,.source-small'))continue;
-   if(!p.closest('.th,.en,h3,.ticket-line > strong,.timeline-event p,.story p'))continue;
+   if(!p.closest('.th,.en,h3,h4,.ticket-line > strong,.timeline-event p,.story p,.story li,.note-body p,.note-body li,.lj-task,.check-text'))continue;
    nodes.push(n)
  }
  for(const node of nodes){
   const p=node.parentElement,isEn=!!p.closest('.en'),t=isEn?node.nodeValue:thaiProse(node.nodeValue),frag=document.createDocumentFragment();let offset=0;
-  const card=p.closest('article, .note-body, .event-actions')||root;
-  let perCard=seenGlossary.get(card);if(!perCard){perCard=new Set();seenGlossary.set(card,perCard)}
+  const card=p.closest('article')||p.closest('.note-body,.event-actions')||root;
+  // The first occurrence in every activity and its separate folded story/ticket/note is tappable.
+  // Do not suppress a word solely because it appeared in another activity earlier that day.
+  const scope=p.closest('.story,.event-actions,.practical-note,.note-body,article')||p.closest('section')||root;
+  let seen=seenByScope.get(scope);if(!seen){seen=new Set();seenByScope.set(scope,seen)}
   for(const m of t.matchAll(re)){
-   const term=m[0],key=term.toLowerCase(),end=m.index+term.length,g=GLOSSARY[key];
-   if(g){if(['colour shift','twilight at sunset','open sky','skyspace','as seen below'].includes(key)&&!p.closest('article')?.textContent.match(/ARoS|James Turrell|As Seen Below/i))continue;
-    const scope=(isEn?'en:':'th:')+key;if(perCard.has(scope))continue;perCard.add(scope);
-   }else{if(isEn||seen.has(key))continue;seen.add(key);if(/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end)))continue;}
-   const reading=dict.get(key);if(!reading)continue;
+   const term=m[0],key=term.toLowerCase(),end=m.index+term.length;
+   if(key==='munch'&&term!=='MUNCH')continue; // personal surname in text
+   if(['ic','ece','re','hbf'].includes(key)&&term!==term.toUpperCase()&&term!=='Hbf')continue;
+   if(['colour shift','twilight','twilight at sunset','open sky','skyspace','as seen below','your rainbow panorama'].includes(key)&&!card.textContent.match(/ARoS|James Turrell|As Seen Below/i)&&!['culture','art'].includes(page))continue;
+   if(['great hall','ruins','royal stables','royal kitchen','royal reception rooms'].includes(key)&&!card.textContent.match(/Christiansborg|Royal Reception|Royal Stables|Royal Kitchen|Royal Danish Collection/i)&&page!=='culture')continue;
+   const g=GLOSSARY[key],note=noteForTerm(term,card),hasInfo=!!(g||note);
+   if(isEn&&!hasInfo)continue;
+   const seenKey=(isEn?'en:':'th:')+key;if(seen.has(seenKey))continue;seen.add(seenKey);
+   const reading=dict.get(key)||'';if(!reading&&!hasInfo)continue;
+   const inlineReading=/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end));
+   if(inlineReading&&!hasInfo)continue;
    frag.append(document.createTextNode(t.slice(offset,m.index)));
-   const btn=document.createElement('button');btn.type='button';btn.className='pron-star'+(g?' glossary-term':'');btn.dataset.term=term;btn.dataset.pron=reading;
-   if(g)btn.dataset.glossary=key;
-   btn.setAttribute('aria-label',g?term+' — คำอ่านและความหมาย / Pronunciation and meaning':'คำอ่าน '+term);btn.append(document.createTextNode(term));
-   const star=document.createElement('sup');star.className='reading-star';star.textContent='*';btn.append(star);
-   if(g){const info=document.createElement('span');info.className='glossary-info';info.textContent='ⓘ';info.setAttribute('aria-hidden','true');btn.append(info)}
+   const btn=document.createElement('button');btn.type='button';btn.className='pron-star'+(hasInfo?' glossary-term':'');btn.dataset.term=term;btn.dataset.pron=reading;
+   if(g)btn.dataset.glossary=key;if(note)btn.dataset.noteId=note.id;
+   btn.setAttribute('aria-label',hasInfo?term+' — คำอ่านและเรื่องน่ารู้ / Pronunciation and context':'คำอ่าน '+term);
+   btn.append(document.createTextNode(term));
+   if(reading&&!inlineReading){const star=document.createElement('sup');star.className='reading-star';star.textContent='*';btn.append(star)}
+   if(hasInfo){const info=document.createElement('span');info.className='glossary-info';info.textContent='ⓘ';info.setAttribute('aria-hidden','true');btn.append(info)}
    frag.append(btn);offset=end;
   }
   if(offset){frag.append(document.createTextNode(t.slice(offset)));node.replaceWith(frag)}else node.nodeValue=t;
@@ -475,13 +660,24 @@ function markReadings(root){
 }
 function showReading(btn){
  let dialog=$('readingDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='readingDialog';dialog.innerHTML='<form method="dialog"><div id="readingTerm"></div><p id="readingValue"></p><small id="readingLimit"></small><div id="meaningBody"></div><button type="submit" id="readingClose">ปิด</button></form>';document.body.append(dialog)}
- const g=GLOSSARY[btn.dataset.glossary];
+ const g=GLOSSARY[btn.dataset.glossary],n=privateNote(btn.dataset.noteId);
  $('readingTerm').textContent=btn.dataset.term;
  $('readingValue').textContent=btn.dataset.pron?'('+btn.dataset.pron+')':'';
- $('readingLimit').textContent=btn.dataset.pron?msg('คำอ่านภาษาไทยโดยประมาณ','Approximate Thai phonetic guide'):'';
- $('meaningBody').innerHTML=g?'<h3>'+msg('หมายถึงอะไร','What it means')+'</h3><p>'+E(msg(g.th,g.en))+'</p>'+(g.doTh?'<h3>'+msg('เมื่อไปถึง ให้ทำอะไร','What to do there')+'</h3><p>'+E(msg(g.doTh,g.doEn))+'</p>':'')+'<div class="glossary-sources"><strong>'+msg('แหล่งอ้างอิง','Sources')+'</strong>'+g.sources.map(([title,url])=>sourceLink(url,title)).join('')+'</div>':'';
+ $('readingLimit').textContent=btn.dataset.pron?msg('คำอ่านภาษาไทยโดยประมาณ · ยังไม่ได้ยืนยันด้วยเสียงเจ้าของภาษา','Approximate Thai phonetic guide · not native-audio verified'):''; $('readingValue').hidden=!btn.dataset.pron;$('readingLimit').hidden=!btn.dataset.pron;
+ let content='';
+ if(g){
+  content+='<h3>'+msg('หมายถึงอะไร','What it means')+'</h3><p>'+E(msg(g.th,g.en))+'</p>';
+  if(g.doTh)content+='<h3>'+msg('สิ่งที่ควรทำหรือสังเกต','What to do or notice')+'</h3><p>'+E(msg(g.doTh,g.doEn))+'</p>';
+  content+=sourceBlock(g.sources||[]);
+ }
+ if(n){
+  const title=msg(n.title,n.enTitle||n.title),story='<h3>'+msg('เรื่องน่ารู้เกี่ยวกับสถานที่หรือหัวข้อนี้','Context from the travel guide')+'</h3>'+noteParagraphs(msg(n.th,n.en))+sourceBlock(noteRefLinks(n))+relatedNotes(n.id);
+  content+=g?'<details class="related-topic"><summary>'+b('อ่านเรื่องเต็ม: '+n.title,'Read full story: '+(n.enTitle||n.title))+'</summary>'+story+'</details>':story;
+ }
+ $('meaningBody').innerHTML=content;
  $('readingClose').textContent=msg('ปิด','Close');
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
+ dialog.scrollTop=0;
 }
 
 start();

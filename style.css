@@ -122,3 +122,15 @@ body[data-lang=en] .pron-star.glossary-term{pointer-events:auto!important;text-d
 .glossary-sources{border-top:1px solid #dce4ec;padding-top:10px;margin:12px 0;color:#53687b;font-size:13px}
 .glossary-sources a{display:block;color:#185b91;font-size:13px;line-height:1.55;padding:5px 0;text-decoration:underline;overflow-wrap:anywhere}
 #readingDialog #readingClose{min-height:44px}
+#readingDialog{width:min(430px,calc(100vw - 26px));max-width:calc(100vw - 26px);max-height:82vh;padding:19px 19px 15px;box-sizing:border-box;overscroll-behavior:contain}
+#readingDialog form{margin:0}
+#readingTerm{overflow-wrap:anywhere;line-height:1.4;color:#1c3554;font-size:20px}
+#readingValue{font-size:16px;margin:5px 0 0;line-height:1.5}
+#readingLimit{font-size:12px;line-height:1.5;margin:6px 0 12px}
+#meaningBody h3{font-size:15px;line-height:1.5}
+#meaningBody p{font-size:15px;line-height:1.8;margin:6px 0 12px}
+#meaningBody .note-evidence{font-size:12px;color:#775019;border-left:2px solid #d3b272;padding-left:9px}
+#meaningBody .related-notes details,#meaningBody .related-topic{margin:10px 0;background:#f2f6fb;border:1px solid #c6d6e8;border-radius:9px;padding:5px 10px}
+#meaningBody details>summary{font-size:14px;line-height:1.6;min-height:44px;color:#214d78;overflow-wrap:anywhere}
+#meaningBody .glossary-sources a{line-height:1.5;overflow-wrap:anywhere}
+#readingClose{position:sticky;bottom:0;margin-top:10px;box-shadow:0 -6px 14px #fff9}

@@ -198,3 +198,46 @@ html{scroll-padding-top:128px}
 .compact-guide .topic-fold .fold-content>article{border:0;padding:5px;box-shadow:none}
 @media(max-width:480px){.route-breakdown{padding:10px}.route-row{font-size:15px}.compact-fold>summary{font-size:16px}.fare-compare table{font-size:13px}.fare-compare th,.fare-compare td{padding:8px 4px}.fold-content{padding:8px}}
 .route-provenance{font-size:12px;color:#687c90;padding:2px 0 8px;line-height:1.5}
+
+/* Layout 9 — direct entry to coherent sections, not lists of disconnected screens. */
+button.guide-group.group-page{width:100%;display:flex;align-items:center;gap:10px;min-height:66px;color:var(--g);text-align:left;font-size:17px;font-weight:700;padding:15px 15px;line-height:1.4}
+.group-page-title{flex:1;min-width:0;overflow-wrap:anywhere}
+.group-next{font-size:25px;font-weight:600;line-height:1}
+.hub-title{margin:10px 0 15px;font-size:24px;line-height:1.4}
+.hub-mini-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.hub-mini-nav>button{background:#edf6f1;color:#245f4d;border:1px solid #bdd7ca;min-height:44px;border-radius:9px;font-size:14px;padding:8px;font-weight:700;white-space:normal}
+#ticket-days>h3,#ticket-costs>h3{font-size:18px;margin:18px 0 9px;color:#214d42}
+.hub-fold{border:1px solid #d3dfe9;border-radius:11px;background:#fff!important;margin:9px 0!important;padding:0!important;box-shadow:none!important;overflow:visible;min-width:0}
+.hub-fold>summary{display:flex;align-items:center;gap:8px;list-style:none;position:relative;min-height:48px;padding:12px 38px 12px 14px;color:#294b72;font-size:16px;font-weight:700;line-height:1.5;cursor:pointer}
+.hub-fold>summary>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.hub-fold>summary::-webkit-details-marker{display:none}.hub-fold>summary::marker{content:''}
+.hub-fold>summary::after{content:'⌄';position:absolute;right:14px;top:50%;transform:translateY(-55%);font-size:22px;color:inherit}
+.hub-fold[open]>summary{background:#f2f6fa;border-bottom:1px solid #d3dfe9;border-radius:11px 11px 0 0}
+.hub-fold[open]>summary::after{content:'⌃'}
+.hub-content{padding:10px;min-width:0}
+.hub-content>section{margin:0;padding:0}
+.hub-content h4{font-size:15px;margin:10px 0 6px}
+.hub-day-count{flex:none;font-size:12px;color:#567565;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ticket-date-fold>summary{color:#295e50}
+.ticket-date-fold[open]>summary{background:#edf6f1}
+.ticket-date-fold .check-item{padding:10px 8px;margin:5px 0}
+.hub-ledger .ticket-line{padding:10px 0;border-bottom:1px solid #dce6e1}
+.hub-ledger .ticket-line:last-child{border:0}
+.hub-ledger .ticket-line p{font-size:15px;margin:4px 0}
+.hub-ledger .ticket-line .ticket-status{display:inline-block;font-size:12px;padding:4px 8px;margin:0 0 5px}
+.hub-inline-link{display:block;margin:10px 0 2px;padding:9px 11px!important;min-height:40px;background:#eef4fa;border:1px solid #c5d5e6;border-radius:8px;color:#27527e;text-align:left;font-size:14px;white-space:normal}
+.hub-context{color:#6e5837;font-size:14px;line-height:1.6}
+.guide-date-fold>summary,.guide-special-fold>summary{color:#7a5415}
+.guide-date-fold[open]>summary,.guide-special-fold[open]>summary{background:#fff6e5}
+.guide-date-fold .hub-content>article{padding:0!important;background:transparent;box-shadow:none;border:0;margin:5px 0}
+.guide-date-fold .hub-content>article>details.story{margin:0!important;padding:0!important}
+.guide-date-fold .hub-content>article>details.story>summary.story-disclosure{background:#fff!important;border-color:#ded7ca!important;color:#604a27!important;padding:10px 36px 10px 11px!important;font-size:15px!important;margin:0!important;min-height:44px}
+.guide-date-fold .hub-content>article>details.story[open]>summary.story-disclosure{background:#fff7e9!important}
+.guide-date-fold .hub-content>article>details.story[open]{padding:0 0 6px!important}
+.guide-date-fold .hub-content>article>details.story>div.th,.guide-date-fold .hub-content>article>details.story>div.en{padding:8px 11px}
+.guide-special-fold{border-color:#e8d6b3}
+.archive-hub>summary{color:#87440e}
+.archive-hub[open]>summary{background:#fff2e5}
+#reference-current #sourceFilter{margin-bottom:10px}
+.hub-fold[hidden],.hub-fold article[hidden],.guide-reuse[hidden],.topic-fold[hidden]{display:none!important}
+@media(max-width:480px){button.guide-group.group-page{padding:13px 14px;min-height:63px}.hub-title{font-size:22px}.hub-fold>summary{font-size:15px;padding-left:12px}.hub-content{padding:8px}.hub-mini-nav{gap:6px}.hub-mini-nav>button{font-size:13px}}

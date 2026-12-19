@@ -9,7 +9,7 @@ function loadState(){try{return {...defaultState,...JSON.parse(localStorage.getI
 function persist(){try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{toast('Storage unavailable / อาจไม่บันทึกสถานะ')}}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2400)}
 function msg(th,en){return state.lang==='th'?th:en}
-function setLanguage(lang){state.lang=lang==='en'?'en':'th';document.body.dataset.lang=state.lang;document.documentElement.lang=state.lang;$('thBtn').setAttribute('aria-pressed',state.lang==='th');$('enBtn').setAttribute('aria-pressed',state.lang==='en');persist();status();if(data&&document.querySelector('.dayPicker'))document.querySelectorAll('.dayPicker option').forEach(o=>o.textContent=dateLabel(o.value)+' · '+localCity(o.value,state.lang));if($('jump'))$('jump').options[0].textContent=msg('เลือกวันที่','Choose date');if($('cultureSearch'))$('cultureSearch').placeholder=msg('ค้นหาชื่อสถานที่','Search stories');if($('globalSearch'))$('globalSearch').placeholder=msg('ไทย · English · Deutsch','Thai · English · Deutsch');document.querySelectorAll('[data-langtext]').forEach(o=>o.textContent=msg(o.dataset.th,o.dataset.en))}
+function setLanguage(lang){state.lang=lang==='en'?'en':'th';document.body.dataset.lang=state.lang;document.documentElement.lang=state.lang;$('thBtn').setAttribute('aria-pressed',state.lang==='th');$('enBtn').setAttribute('aria-pressed',state.lang==='en');persist();status();if(data&&document.querySelector('.dayPicker'))document.querySelectorAll('.dayPicker option').forEach(o=>o.textContent=dateLabel(o.value)+' · '+localCity(o.value,state.lang));if($('jump'))$('jump').options[0].textContent=msg('เลือกวันที่','Choose date');if($('cultureSearch'))$('cultureSearch').placeholder=msg('ค้นหาชื่อสถานที่','Search stories');if($('guideLocalSearch'))$('guideLocalSearch').placeholder=msg('ค้นหาสถานที่หรือเรื่องที่อยากอ่าน','Search places or topics');if($('sourceFilter'))$('sourceFilter').placeholder=msg('ค้นหาแหล่งอ้างอิง','Search sources');if($('globalSearch'))$('globalSearch').placeholder=msg('ไทย · English · Deutsch','Thai · English · Deutsch');document.querySelectorAll('[data-langtext]').forEach(o=>o.textContent=msg(o.dataset.th,o.dataset.en))}
 $('thBtn').onclick=()=>setLanguage('th');$('enBtn').onclick=()=>setLanguage('en');
 function status(t){if(t){$('status').textContent=t;return} $('status').textContent=(navigator.onLine?msg('ออนไลน์','Online'):msg('ออฟไลน์','Offline'))+' · '+msg('เวลาเที่ยวในท้องถิ่น CET · ไม่มีการสมมติสิทธิ์เดินทาง','Local CET travel times · no assumed ticket coverage')}
 window.addEventListener('online',()=>status());window.addEventListener('offline',()=>status());
@@ -33,14 +33,14 @@ function navBtn(item,extra=''){let [k,th,en,icon]=item;return '<button data-nav=
 function navs(){
  $('sidebar').innerHTML='';$('bottomNav').innerHTML='';
 }
-function navigate(k,fromHash=false){if(!data){page='index';if(location.hash!=='#index')history.replaceState(null,'','#index');render();return}if(k==='day')k=data.days.includes(state.lastDay)?state.lastDay:data.days[0];if(!['index','checklist','more',...Object.keys(data.sections)].includes(k))k='index';page=k;filter='all';if(data.days.includes(k)){state.lastDay=k;persist()}if(!fromHash&&location.hash!=='#'+k)history.pushState(null,'','#'+k);render();window.scrollTo({top:0,behavior:'instant'});}
-window.addEventListener('hashchange',()=>{const key=location.hash.slice(1);if(data&&(['index','checklist','more',...Object.keys(data.sections)].includes(key)))navigate(key,true)});window.addEventListener('popstate',()=>{if(data&&location.hash.slice(1)!==page)navigate(location.hash.slice(1),true)});
+function navigate(k,fromHash=false){if(!data){page='index';if(location.hash!=='#index')history.replaceState(null,'','#index');render();return}if(k==='day')k=data.days.includes(state.lastDay)?state.lastDay:data.days[0];if(!['index','checklist','guide','references','more',...Object.keys(data.sections)].includes(k))k='index';page=k;filter='all';if(data.days.includes(k)){state.lastDay=k;persist()}if(!fromHash&&location.hash!=='#'+k)history.pushState(null,'','#'+k);render();window.scrollTo({top:0,behavior:'instant'});if(hubFor(k)&&k!==hubFor(k))requestAnimationFrame(()=>revealTarget('hub-'+k)||revealTarget(k));}
+window.addEventListener('hashchange',()=>{const key=location.hash.slice(1);if(data&&(['index','checklist','guide','references','more',...Object.keys(data.sections)].includes(key)))navigate(key,true)});window.addEventListener('popstate',()=>{if(data&&location.hash.slice(1)!==page)navigate(location.hash.slice(1),true)});
 function dayControls(k){const i=data.days.indexOf(k);return '<div class="day-controls"><button data-nav="'+(data.days[i-1]||k)+'" '+(!i?'disabled':'')+'>‹</button><select class="dayPicker" aria-label="Choose date">'+data.days.map((j,n)=>'<option value="'+j+'" '+(j===k?'selected':'')+'>'+dateLabel(j)+' · '+E(localCity(j,state.lang))+'</option>').join('')+'</select><button data-nav="'+(data.days[i+1]||k)+'" '+(i===17?'disabled':'')+'>›</button></div>'}
 function checklistItem(it){const t=it.type,labels={check:['ตรวจ','Check'],buy:['ซื้อ/ชำระเมื่อยืนยัน','Buy / pay if confirmed'],do:['สิ่งที่ต้องทำ','Action'],paid:['จ่ายแล้วตามหลักฐาน','Paid per record']};let l=labels[t]||labels.do;return '<label class="check-item '+(state.checks[it.id]?'done':'')+'"><input type="checkbox" data-check="'+E(it.id)+'" '+(state.checks[it.id]?'checked':'')+'><span class="check-text"><span class="label '+E(t)+'">'+b(...l)+'</span><div>'+b(it.th,it.en)+'</div></span></label>'}
 function progress(k){const items=k?data.checklist[k]:Object.values(data.checklist).flat(),n=items.filter(x=>state.checks[x.id]).length;return '<div class="progress-info"><span>'+b('ทำแล้ว','Completed')+'</span><b data-progress-count="'+(k||'all')+'">'+n+' / '+items.length+'</b></div><progress data-progress="'+(k||'all')+'" max="'+Math.max(items.length,1)+'" value="'+n+'"></progress>'}
 function ticketLedger(k){const list=data.ticketLedgerR20?.[k]||[];const statuses={paid:['ชำระตาม R19','Paid per R19'],record:['พบหลักฐานเดิม / ตรวจต้นฉบับ','Recorded / verify original'],host:['เจ้าภาพจัด','Host-led'],onsite:['ซื้อหน้างาน / ตรวจราคา','Onsite / verify'],target:['เป้าหมาย / ยังไม่ยืนยัน','Target / unconfirmed'],check:['ตรวจเงื่อนไข','Check conditions']};return '<h3>'+b('สถานะตั๋วและการจอง','Ticket & booking evidence')+'</h3>'+list.map(x=>'<article class="ledger"><div class="tagrow"><span class="label '+(x.status==='paid'?'paid':x.status==='target'||x.status==='onsite'?'buy':'check')+'">'+b(...(statuses[x.status]||statuses.check))+'</span></div><b>'+E(x.name)+'</b><div class="ticket-price">'+E(x.price)+'</div><p>'+b(x.th,x.en)+'</p></article>').join('')}
 function dailyChecklist(k){const list=data.checklist[k];return '<section class="daily-tasks"><div class="section-heading"><h2>'+b('Booking & Tickets Checklist','Booking & Tickets Checklist')+'</h2><small>'+dateLabel(k)+'</small></div>'+ticketLedger(k)+progress(k)+'<div class="check-list">'+(list.length?list.map(checklistItem).join(''):'<p>'+b('ไม่มีรายการเพิ่มที่ยืนยันแล้ว','No additional confirmed actions')+'</p>')+'</div></section>'}
-function refreshProgress(){document.querySelectorAll('[data-progress]').forEach(p=>{let k=p.dataset.progress,items=k==='all'?Object.values(data.checklist).flat():data.checklist[k];p.value=items.filter(x=>state.checks[x.id]).length;let n=document.querySelector('[data-progress-count="'+k+'"]');if(n)n.textContent=p.value+' / '+items.length})}
+function refreshProgress(){document.querySelectorAll('[data-progress]').forEach(p=>{let k=p.dataset.progress,items=k==='all'?Object.values(data.checklist).flat():data.checklist[k];p.value=items.filter(x=>state.checks[x.id]).length;let n=document.querySelector('[data-progress-count="'+k+'"]');if(n)n.textContent=p.value+' / '+items.length});document.querySelectorAll('[data-hub-count]').forEach(n=>{let items=data.checklist[n.dataset.hubCount]||[];n.textContent=items.filter(x=>state.checks[x.id]).length+'/'+items.length})}
 function home(){let done=Object.values(data.checklist).flat().filter(x=>state.checks[x.id]).length;
  return '<div class="hero"><div class="sub">Denmark · Norway · Sweden</div><h1>Nordic Winter<br>Travel Companion</h1><p>'+b('แผนเดินทาง 4 คน • 18 วัน • ใช้ R20 ฉบับตรวจแก้','Four travellers · 18 days · R20 reconciled plan')+'</p><div class="route">Slagelse · Aarhus · København · Oslo · Göteborg · Helsingør</div></div><div class="summary-grid"><div class="summary-card"><strong>18</strong><small>'+b('วัน','Dates')+'</small></div><div class="summary-card"><strong>8</strong><small>'+b('กระเป๋า 4+4','Bags 4+4')+'</small></div><div class="summary-card"><strong>'+done+'/'+Object.values(data.checklist).flat().length+'</strong><small>'+b('เช็กลิสต์เสร็จ','Tasks completed')+'</small></div></div><div class="section-heading"><h2>'+b('แผนการเดินทาง','Itinerary')+'</h2><button data-nav="'+state.lastDay+'" class="primary">'+b('เปิดวันล่าสุด','Open last day')+'</button></div><p class="muted">'+b('เวลาเป็นแผนเป้าหมายที่อนุมัติหรือข้อมูลจากตั๋วเดิม ไม่ใช่การยืนยันว่าจองทุกกิจกรรมแล้ว','Times are approved targets or recorded ticket times, not confirmation that every activity is booked.')+'</p><div class="overview-list">'+data.infographicR20.map((x,i)=>'<article><small>'+E(x.date)+'</small><h3>'+city(data.days[i])+'</h3>'+(x.note?'<p>'+E(x.note)+'</p>':'')+'<ul>'+x.visits.map(a=>'<li><time>'+E(a.time)+'</time> '+E(a.place)+'</li>').join('')+'</ul><button data-nav="'+data.days[i]+'">'+b('ดูรายละเอียด','Open day')+' ›</button></article>').join('')+'</div><p>'+b('* เป้าหมายรอบ/ตั๋ว ยังต้องยืนยันก่อนซื้อ','* Target slot or ticket still to be secured')+'</p>'}
 function more(){return '<h2>'+b('คู่มือและเครื่องมือ','Guides & tools')+'</h2><div class="overview-list">'+EXTRA.map(([k,th,en])=>'<article><h3>'+b(th,en)+'</h3><button data-nav="'+k+'">'+b('เปิด','Open')+' ›</button></article>').join('')+'</div><button id="openFile">'+b('นำเข้า / สำรองข้อมูล','Import / backup')+'</button>'}
@@ -79,7 +79,9 @@ function render(){
  let p=$('page');p.innerHTML='';
  if(!data){p.innerHTML=newHome();$('filePanel').open=true;return;}
  if(page==='index'||page==='more'){p.innerHTML=newHome();$('filePanel').open=false;return}
- if(page==='checklist'){p.innerHTML=ticketIndex();return}
+ if(hubFor(page)==='checklist'){renderTicketHub(p);return}
+ if(hubFor(page)==='guide'){renderGuideHub(p);return}
+ if(hubFor(page)==='references'){renderReferencesHub(p);return}
  if(data.days.includes(page)){
  p.innerHTML=dayControls(page)+'<details class="day-settings"><summary>'+b('แผนเสริมและทางเลือกเมื่อล่าช้า','Optional stops and fallback choices')+'</summary>'+skipGuide(page)+'</details>';
  p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);markReadings(p);return;
@@ -100,6 +102,7 @@ document.addEventListener('click',ev=>{
  let btn=ev.target.closest('button');
  if(btn?.classList.contains('pron-star')){ev.preventDefault();ev.stopPropagation();showReading(btn);return}
  if(btn?.dataset.visited){const id=btn.dataset.visited;state.visits=state.visits||{};state.visits[id]=!state.visits[id];btn.setAttribute('aria-pressed',!!state.visits[id]);btn.innerHTML=state.visits[id]?b('✓ เที่ยวแล้ว','✓ Visited'):b('เที่ยวแล้ว','Mark visited');persist();return}
+ if(btn?.dataset.hubAnchor){ev.preventDefault();revealTarget(btn.dataset.hubAnchor);return}
  if(btn?.dataset.result){jumpTo(btn.dataset.result,btn.dataset.target);return}
  if(btn?.dataset.nav){navigate(btn.dataset.nav);return}
  if(btn?.dataset.copy){copyName(btn);return}
@@ -107,7 +110,7 @@ document.addEventListener('click',ev=>{
  if(btn?.dataset.filter){filter=btn.dataset.filter;document.querySelectorAll('[data-filter]').forEach(o=>o.classList.toggle('nav-active',o.dataset.filter===filter));document.querySelectorAll('article[data-kind]').forEach(a=>a.classList.toggle('hidden',filter!=='all'&&a.dataset.kind!==filter));return}
  if(btn?.classList.contains('lj-task')){const k=btn.dataset.key;state.bags[k]=!state.bags[k];btn.setAttribute('aria-pressed',!!state.bags[k]);btn.dataset.done=state.bags[k]?'1':'0';persist();return}
  if(btn?.id==='openFile'||btn?.id==='startImport'||btn?.dataset.import){$('filePanel').open=true;$('filePanel').scrollIntoView({behavior:'smooth'});return}
- const link=ev.target.closest('a[href^="#"]');if(link){const key=link.getAttribute('href').slice(1);if(data&&(['index','checklist','more',...Object.keys(data.sections)].includes(key))){ev.preventDefault();navigate(key)}else {const target=document.getElementById(key);if(target){ev.preventDefault();let fold=target.closest('details');while(fold){fold.open=true;fold=fold.parentElement?.closest('details')}target.scrollIntoView({behavior:'smooth'})}}}
+ const link=ev.target.closest('a[href^="#"]');if(link){const key=link.getAttribute('href').slice(1);if(data&&hubFor(key)&&hubFor(key)===hubFor(page)&&document.getElementById(key)){ev.preventDefault();revealTarget(key)}else if(data&&(['index','checklist','guide','references','more',...Object.keys(data.sections)].includes(key))){ev.preventDefault();navigate(key)}else {const target=document.getElementById(key);if(target){ev.preventDefault();let fold=target.closest('details');while(fold){fold.open=true;fold=fold.parentElement?.closest('details')}target.scrollIntoView({behavior:'smooth'})}}}
 });
 document.addEventListener('change',ev=>{
  const x=ev.target;
@@ -173,9 +176,9 @@ function emergencyContent(){return '<div class="emergency-body"><h3>'+b('เบ�
 function groupHTML(g,content){return '<details class="guide-group group-'+g[1]+'" data-group="'+g[0]+'"><summary><span class="group-icon" aria-hidden="true">'+g[2]+'</span><span>'+b(g[3],g[4])+'</span></summary><div class="group-body">'+content+'</div></details>'}
 function sectionBtn(k,th,en,sub=''){return '<button class="topic-button" data-nav="'+k+'">'+b(th,en)+(sub?'<small>'+sub+'</small>':'')+'<span class="chevron" aria-hidden="true">›</span></button>'}
 const toolsByGroup={luggage:['bags'],tickets:['checklist','budget','extras','audit','todo'],knowledge:['culture','canal','art','stops'],evidence:['review','sources','scope','archive']};
-const allNav=()=>[['bags','เส้นทางกระเป๋าทั้ง 8 ใบ','All eight bags'],['checklist','ตั๋วและงานรายวัน','Daily tickets & tasks'],...EXTRA];
+const allNav=()=>[['bags','เส้นทางกระเป๋าทั้ง 8 ใบ','All eight bags'],['checklist','ตั๋วและค่าใช้จ่าย','Tickets & costs'],['guide','คู่มือชมสถานที่','Sightseeing guide'],['references','ข้อมูลอ้างอิง','References'],...EXTRA];
 function groupButtons(key){return toolsByGroup[key].map(k=>{let item=allNav().find(x=>x[0]===k);return sectionBtn(...item)}).join('')}
-function newHome(){let dayList=data?data.days.map(k=>sectionBtn(k,dateLabel(k)+' · '+localCity(k,'th'),dateLabel(k)+' · '+localCity(k,'en'))).join(''):'';return '<div class="home-intro"><h1>Nordic Winter Travel Companion</h1><p class="muted">22 DEC 2026 – 08 JAN 2027 · R20</p></div>'+groupHTML(GROUPS[0],emergencyContent())+(data?'<div class="guide-search"><label for="globalSearch">'+b('ค้นหาทั้งทริป','Search the trip')+'</label><input id="globalSearch" type="search" autocomplete="off" placeholder="'+E(msg('ไทย · English · Deutsch','Thai · English · Deutsch'))+'" aria-label="'+E(msg('ค้นหาทั้งทริป','Search the trip'))+'"><div id="searchResults" aria-live="polite"></div></div><div id="homeGroups">'+groupHTML(GROUPS[1],dayList)+GROUPS.slice(2).map(g=>groupHTML(g,groupButtons(g[0]))).join('')+'</div>':GROUPS.slice(1).map(g=>groupHTML(g,'<button class="primary" data-import="1">'+b('นำเข้า R20 เพื่อเปิดหมวดนี้','Import R20 to open this section')+'</button>')).join('')+'<p>'+b('นำเข้าไฟล์ส่วนตัวครั้งเดียวเพื่อเปิดแผนเที่ยวและคู่มือทั้งหมด','Import your private file once to open the complete itinerary and guide.')+'</p><button id="startImport" class="primary">'+b('นำเข้า R20 JSON','Import R20 JSON')+'</button>')}
+function newHome(){let dayList=data?data.days.map(k=>sectionBtn(k,dateLabel(k)+' · '+localCity(k,'th'),dateLabel(k)+' · '+localCity(k,'en'))).join(''):'';return '<div class="home-intro"><h1>Nordic Winter Travel Companion</h1><p class="muted">22 DEC 2026 – 08 JAN 2027 · R20</p></div>'+groupHTML(GROUPS[0],emergencyContent())+(data?'<div class="guide-search"><label for="globalSearch">'+b('ค้นหาทั้งทริป','Search the trip')+'</label><input id="globalSearch" type="search" autocomplete="off" placeholder="'+E(msg('ไทย · English · Deutsch','Thai · English · Deutsch'))+'" aria-label="'+E(msg('ค้นหาทั้งทริป','Search the trip'))+'"><div id="searchResults" aria-live="polite"></div></div><div id="homeGroups">'+groupHTML(GROUPS[1],dayList)+GROUPS.slice(2).map(g=>groupPageButton(g,({luggage:'bags',tickets:'checklist',knowledge:'guide',evidence:'references'})[g[0]])).join('')+'</div>':GROUPS.slice(1).map(g=>groupHTML(g,'<button class="primary" data-import="1">'+b('นำเข้า R20 เพื่อเปิดหมวดนี้','Import R20 to open this section')+'</button>')).join('')+'<p>'+b('นำเข้าไฟล์ส่วนตัวครั้งเดียวเพื่อเปิดแผนเที่ยวและคู่มือทั้งหมด','Import your private file once to open the complete itinerary and guide.')+'</p><button id="startImport" class="primary">'+b('นำเข้า R20 JSON','Import R20 JSON')+'</button>')}
 // Index the private content locally; no external search, no network or logging.
 let guideIndexData=null,guideIndex=[],canon=new Map();
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ø/g,'o').replace(/æ/g,'ae').replace(/ß/g,'ss').replace(/[’']/g,'');
@@ -184,7 +187,7 @@ function storyTitle(node,lang){let s=node.querySelector('summary .'+lang)?.textC
 function cacheIndex(){if(!data||guideIndexData===data)return;guideIndexData=data;guideIndex=[];canon=new Map();for(let k of [...data.days,'canal','art','stops','culture']){let t=document.createElement('template');t.innerHTML=data.sections[k]||'';let ars=[...t.content.querySelectorAll(k.startsWith('d')?'article[data-event-id]':'section > article')];ars.forEach((a,i)=>{let h=a.querySelector('h3,b'),th=h?.querySelector('.th')?.textContent||h?.textContent||'',en=h?.querySelector('.en')?.textContent||h?.textContent||'';if(/hotel cancellations/i.test(h?.textContent||''))return;let s=a.querySelector('details.story'),key=s?storyTitle(s,'th'):'';if(!th&&s){th=key;en=storyTitle(s,'en')}let target=a.dataset.eventId||'topic-'+k+'-'+i;let text=norm(a.textContent+' '+th+' '+en+' '+(data.days.includes(k)?dateLabel(k)+' '+cityTH[data.days.indexOf(k)]+' '+data.infographicR20[data.days.indexOf(k)].city:''));if(th||en)guideIndex.push({k,target,th,en,text,key});if(key&&!canon.has(key))canon.set(key,{k,target,th,en});})}}
 function matches(text,query){return norm(query).trim().split(/\s+/).filter(Boolean).every(w=>text.includes(w)||(german[w]||'').split(' ').some(v=>v&&text.includes(norm(v))))}
 function searchTrip(q){let results=$('searchResults');if(!results)return;let groups=$('homeGroups');if(!q.trim()){results.innerHTML='';groups.hidden=false;return}cacheIndex();groups.hidden=true;let list=[{k:'emergency',th:'กรณีฉุกเฉินและพลัดหลง',en:'Emergency and lost contact',text:norm('ฉุกเฉิน พลัดหลง ตำรวจ รถพยาบาล emergency police ambulance fire 112 113 110 notfall')},...allNav().map(([k,th,en])=>({k,th,en,text:norm(th+' '+en)})),...guideIndex];let used=new Set();let hits=list.filter(x=>matches(x.text,q)).filter(x=>{let id=x.key||x.k+'|'+(x.target||'');if(used.has(id))return false;used.add(id);return true});results.innerHTML=hits.length?hits.slice(0,60).map(x=>'<button class="search-hit" data-result="'+E(x.k)+'" data-target="'+E(x.target||'')+'">'+b(x.th,x.en)+(data.days.includes(x.k)?'<small>'+dateLabel(x.k)+'</small>':'')+'</button>').join('')+(hits.length>60?'<p>'+b('แสดง 60 รายการแรก ลองค้นให้เฉพาะเจาะจงขึ้น','Showing the first 60 results. Try a more specific query.')+'</p>':''):'<p>'+b('ไม่พบข้อมูล ลองชื่อสถานที่หรือคำค้นสั้น ๆ','No results. Try a place name or a shorter keyword.')+'</p>'}
-function jumpTo(k,target){if(k==='emergency'){if(page!=='index')navigate('index');let e=document.querySelector('[data-group="emergency"]');e.open=true;e.scrollIntoView({block:'start'});return}navigate(k);if(!target)return;requestAnimationFrame(()=>{let a=document.getElementById(target)||document.querySelector('[data-event-id="'+CSS.escape(target)+'"]');if(a){let f=a.closest('details');while(f){f.open=true;f=f.parentElement?.closest('details')}a.querySelectorAll(':scope > details,:scope > details > .event-body > details.story').forEach(d=>d.open=true);if(a.tagName==='DETAILS')a.open=true;a.scrollIntoView({block:'start'})}})}
+function jumpTo(k,target){if(target&&hubFor(k)&&hubFor(k)===hubFor(page)&&revealTarget(target)){const a=document.getElementById(target);a?.querySelectorAll(':scope > details').forEach(d=>d.open=true);return}if(k==='emergency'){if(page!=='index')navigate('index');let e=document.querySelector('[data-group="emergency"]');e.open=true;e.scrollIntoView({block:'start'});return}navigate(k);if(!target)return;requestAnimationFrame(()=>{let a=document.getElementById(target)||document.querySelector('[data-event-id="'+CSS.escape(target)+'"]');if(a){let f=a.closest('details');while(f){f.open=true;f=f.parentElement?.closest('details')}a.querySelectorAll(':scope > details,:scope > details > .event-body > details.story').forEach(d=>d.open=true);if(a.tagName==='DETAILS')a.open=true;a.scrollIntoView({block:'start'})}})}
 function storySources(s){let key=storyTitle(s,'th');let n=(data.culturalNotesR20||[]).find(x=>x.title===key)||(data.canalNotesR20||[]).find(x=>x.title===key);let urls=[...new Set([...(n?.id==='n05'?[]:(n?.sources||[])),...(SUP[n?.id]||[]),...([...s.querySelectorAll('a[href^="http"]')].map(a=>a.href).filter(u=>n?.id!=='n05'||u.includes('glyptoteket.com')))].map(u=>u.replace(/[.,;)]+$/,'')))];s.querySelectorAll('div.th p,div.en p').forEach(p=>{let t=p.textContent.trim();if(/^(แหล่ง(?:อ่านเพิ่มเติม)?\s*:|Official \/ reference source)/.test(t)){p.remove();return}const marker=p.innerHTML.search(/\n(?:แหล่ง(?:อ่านเพิ่มเติม)?\s*:)/);if(marker>=0)p.innerHTML=p.innerHTML.slice(0,marker)});s.querySelectorAll('a[href^="http"]').forEach(a=>{a.textContent=sourceName(a.href)+' ↗'});let existing=s.querySelector(':scope > small');if(existing)existing.remove();let refs=document.createElement('details');refs.className='source-small';let isPrivateRecord=['n06','n23','n55','n59','n65','n79'].includes(n?.id);refs.innerHTML='<summary>'+b('แหล่งข้อมูลและข้อจำกัด','Sources & evidence limits')+'</summary>'+(urls.length?urls.map(u=>sourceLink(u)).join(''):'')+'<p class="evidence-note">'+(urls.length?b('เนื้อหาจากคู่มือเชิงอรรถ R19/R20 แหล่งข้างต้นใช้ตรวจบริบท ห้ามถือว่าลิงก์เดียวพิสูจน์ทุกข้อความหรือเวลาจอง','Narrative from the R19/R20 footnote guide. These links support context, not proof of every detail or booking time.'):(isPrivateRecord?b('ที่มา: แผน R20 และข้อกำหนดของผู้เดินทาง เป็นแผนปฏิบัติ ไม่ใช่การยืนยันจากหน่วยงานภายนอก','Source: R20 itinerary and traveller instructions. This is a practical plan, not external confirmation.'):b('ที่มาคือคู่มือเชิงอรรถ/แผนที่ผู้เดินทางส่งให้ ยังไม่มีลิงก์ต้นฉบับเฉพาะหัวข้อนี้ จึงเป็นข้อมูลรอตรวจ ไม่ถือว่าตรวจสอบครบ','From the supplied footnote guide or itinerary; no topic-specific primary link is recorded. Pending source verification.')))+'</p>'+(n&&Number(n.id?.slice(1))>=66&&Number(n.id?.slice(1))<=78?'<p class="evidence-note">'+b('รหัสวัตถุ ห้อง และหน้าบทเสียงมาจาก R19 ต้องตรวจจากเอกสารนิทรรศการต้นฉบับ ลิงก์หน้านิทรรศการไม่ยืนยันรายละเอียดแต่ละชิ้น','Object codes, rooms and audio page numbers are R19 transcriptions; verify with the original exhibition material. The exhibition page does not verify individual objects.')+'</p>':'');if(!urls.length&&!isPrivateRecord){let flag=document.createElement('p');flag.className='evidence-note unverified-story';flag.innerHTML=b('ยังไม่มีแหล่งต้นฉบับเฉพาะหัวข้อนี้ · รอตรวจสอบ','Topic-specific primary source not recorded · verification pending');s.querySelector('summary').after(flag)}s.append(refs)}
 function rewriteSources(root){root.querySelectorAll('a[href^="http"]').forEach(a=>{let raw=a.textContent.trim();if(/^(?:↗\s*)?https?:\/\//i.test(raw)||/^Official \/ reference source/i.test(raw))a.textContent=sourceName(a.href)+' ↗';a.rel='noopener noreferrer'});root.querySelectorAll('.pron').forEach(p=>p.querySelectorAll('.th,.en').forEach(l=>{let val=l.textContent.replace(/^(?:คำอ่านโดยประมาณ|Thai phonetic guide):\s*/,'').trim();if(val&&!val.startsWith('('))l.textContent='('+val+')'}))}
 function storyDisclosureLabel(th,en){
@@ -830,6 +833,147 @@ function formatReferencePages(root,k){
    // Preserve heading/reading details inside the item; a folded topic is easier to scan.
    foldContent([a],E(label.textContent.trim()),'compact-fold topic-fold');
   });
+ }
+}
+
+// Consolidated views: do not copy or modify the private database.
+// Older hash links are supported as anchors within their new parent view.
+const HUBS={checklist:['checklist','budget','extras','audit','todo'],guide:['guide','culture','canal','art','stops'],references:['references','sources','review','scope','archive']};
+function hubFor(k){return Object.keys(HUBS).find(h=>HUBS[h].includes(k))||null}
+function revealTarget(id){
+ const target=document.getElementById(id)||document.querySelector('[data-event-id="'+CSS.escape(id)+'"]');if(!target)return false;
+ let f=target.closest('details');while(f){f.open=true;f=f.parentElement?.closest('details')}
+ if(target.matches('article'))target.querySelectorAll(':scope > details.story').forEach(d=>d.open=true);target.scrollIntoView({block:'start',behavior:'instant'});return true;
+}
+function groupPageButton(g,k){return '<button type="button" class="guide-group group-'+g[1]+' group-page" data-group="'+g[0]+'" data-nav="'+k+'"><span class="group-icon" aria-hidden="true">'+g[2]+'</span><span class="group-page-title">'+b(g[3],g[4])+'</span><span class="group-next" aria-hidden="true">›</span></button>'}
+function hubHeading(th,en){return '<h2 class="hub-title">'+b(th,en)+'</h2>'}
+function hubFold(parent,id,th,en,cls=''){
+ const fold=document.createElement('details');fold.className='hub-fold '+cls;if(id)fold.id=id;
+ const sum=document.createElement('summary');sum.innerHTML=b(th,en);fold.append(sum);const content=document.createElement('div');content.className='hub-content';fold.append(content);parent.append(fold);return {fold,content};
+}
+function sectionFrom(root,k){
+ if(!data.sections[k])return null;
+ root.append(safeHtml(data.sections[k]));return root.querySelector('#'+k);
+}
+function withDisplayPage(k,fn){const prev=page;page=k;try{return fn()}finally{page=prev}}
+function renderReferenceSection(root,k,opts={}){
+ const section=sectionFrom(root,k);if(!section)return null;
+ withDisplayPage(k,()=>{rewriteSources(section);formatReferencePages(root,k);markReadings(section)});
+ if(opts.stripHeading)section.querySelector(':scope > h2')?.remove();
+ return section;
+}
+function restoreCostInputs(){
+ document.querySelectorAll('#extras input').forEach((o,i)=>{if(o.type==='checkbox')o.checked=!!state.costs[i];else o.value=state.costs[i]??''});
+ if($('total'))calc();
+}
+function renderTicketHub(root){
+ root.innerHTML=hubHeading('ตั๋วและค่าใช้จ่าย','Tickets & costs')+
+  '<div class="hub-mini-nav"><button type="button" data-hub-anchor="ticket-days">'+b('ตั๋วและสิ่งที่ต้องทำ','Tickets & actions')+'</button><button type="button" data-hub-anchor="ticket-costs">'+b('งบและการชำระเงิน','Budget & payments')+'</button></div>'+
+  '<section id="ticket-days"><h3>'+b('ตั๋วและงานที่ต้องทำในแต่ละวัน','Tickets & daily actions')+'</h3>'+progress(null)+'<div class="hub-day-list"></div></section><section id="ticket-costs"><h3>'+b('งบและการชำระเงิน','Budget & payments')+'</h3></section>';
+ const list=root.querySelector('.hub-day-list');
+ for(const k of data.days){
+  const tasks=data.checklist[k]||[],ledger=data.ticketLedgerR20?.[k]||[],done=tasks.filter(x=>state.checks[x.id]).length;
+  if(!tasks.length&&!ledger.length)continue;
+  const {fold,content}=hubFold(list,'tickets-'+k,dateLabel(k)+' · '+localCity(k,'th'),dateLabel(k)+' · '+localCity(k,'en'),'ticket-date-fold');
+  if(tasks.length){const n=document.createElement('small');n.className='hub-day-count';n.dataset.hubCount=k;n.textContent=done+'/'+tasks.length;fold.querySelector('summary').append(n)}
+  // The same task IDs and local progress are used on the itinerary cards.
+  content.innerHTML=(tasks.length?'<h4>'+b('สิ่งที่ต้องทำ','Actions')+'</h4><div class="check-list">'+tasks.map(x=>checklistItem({...x,th:thaiProse(x.th,k)})).join('')+'</div>':'')+
+   (ledger.length?'<h4>'+b('ตั๋วและสถานะการจอง','Tickets & booking status')+'</h4><div class="hub-ledger">'+ledger.map(x=>compactLedger(x,k)).join('')+'</div>':'')+
+   '<button class="hub-inline-link" data-nav="'+k+'">'+b('ดูแผนเที่ยววันนี้','View today’s itinerary')+' ›</button>';
+  withDisplayPage(k,()=>markReadings(content));
+ }
+ const costs=root.querySelector('#ticket-costs');
+ const blocks=[['extras','คำนวณงบและค่าเดินทาง','Cost calculator & transport'],['budget','เปรียบเทียบพาสและบัตรเข้าชม','Pass & admission comparison'],['audit','หลักฐานการชำระเงินและที่พัก','Payment & accommodation records']];
+ for(const [id,th,en] of blocks){if(!data.sections[id])continue;const {content}=hubFold(costs,'hub-'+id,th,en);renderReferenceSection(content,id,{stripHeading:true})}
+ // Extra historic planning reminders aren't additional checkboxes competing with current daily actions.
+ if(data.sections.todo){
+  const {content}=hubFold(root.querySelector('#ticket-days'),'hub-todo','บันทึกเตือนเพิ่มเติมก่อนเดินทาง','Additional pre-trip reminders');
+  const notice=document.createElement('p');notice.className='hub-context';notice.innerHTML=b('ใช้รายการรายวันด้านบนเป็นหลัก บันทึกนี้เก็บไว้สำหรับรายละเอียดประกอบ','Use the daily actions above as the current checklist; these are supplementary recorded reminders.');content.append(notice);
+  const s=renderReferenceSection(content,'todo',{stripHeading:true});
+  if(s){s.querySelectorAll('input[type=checkbox]').forEach(x=>x.remove());s.querySelectorAll('.lj-task').forEach(x=>{const p=document.createElement('p');p.innerHTML=x.innerHTML;p.querySelector('.lj-mark')?.remove();x.replaceWith(p)})}
+ }
+ restoreCostInputs();
+}
+function storyDayMap(){
+ const byDay=new Map(),first=new Map();
+ for(const k of data.days){
+  const t=document.createElement('template');t.innerHTML=data.sections[k]||'';
+  const stories=[];for(const s of t.content.querySelectorAll('article[data-event-id] details.story')){
+   const name=storyTitle(s,'th');if(!name||stories.includes(name))continue;stories.push(name);if(!first.has(name))first.set(name,k);
+  }byDay.set(k,stories);
+ }return {byDay,first};
+}
+function prepareGuideSection(root,k){
+ const section=sectionFrom(root,k);if(!section)return null;
+ withDisplayPage(k,()=>{
+  const articles=[...section.querySelectorAll(':scope > article')];
+  articles.forEach((a,i)=>{
+   a.id='topic-'+k+'-'+i;
+   const story=a.querySelector('details.story');if(story){const th=storyTitle(story,'th'),en=storyTitle(story,'en');a.dataset.topicTh=th;a.dataset.topicEn=en;storySources(story);const summary=story.querySelector(':scope > summary');if(summary){summary.classList.add('story-disclosure');summary.innerHTML=storyDisclosureLabel(th,en)}}
+   let figs=[...a.querySelectorAll(':scope > figure')];if(figs.length>1){let m=document.createElement('details');m.className='more-photos';m.innerHTML='<summary>'+b('ภาพเพิ่มเติม','More photos')+'</summary>';figs[0].after(m);figs.slice(1).forEach(f=>m.append(f))}
+  });
+  rewriteSources(section);if(k!=='culture')formatReferencePages(root,k);markReadings(section);
+ });return section;
+}
+function renderGuideHub(root){
+ root.innerHTML=hubHeading('คู่มือชมสถานที่','Sightseeing guide')+
+ '<input id="guideLocalSearch" class="search-input" type="search" placeholder="'+E(msg('ค้นหาสถานที่หรือเรื่องที่อยากอ่าน','Search places or topics'))+'" aria-label="'+E(msg('ค้นหาสถานที่หรือเรื่องที่อยากอ่าน','Search places or topics'))+'"><div id="guideContents"></div>';
+ const host=root.querySelector('#guideContents'),{byDay,first}=storyDayMap(),culture=prepareGuideSection(host,'culture');
+ const dateFolds=new Map();
+ if(culture){
+  // Group each story from culture once, using matching story titles in the actual approved daily plan.
+  const articles=[...culture.querySelectorAll(':scope > article')];const byTitle=new Map(articles.filter(a=>a.dataset.topicTh).map(a=>[a.dataset.topicTh,a]));
+  const top=hubFold(culture,'guide-background','พื้นฐานและเรื่องน่ารู้อื่น ๆ','Background and other topics','guide-date-fold');
+  const allDates=new Map();
+  for(const k of data.days){
+   const keys=byDay.get(k)||[];if(!keys.length&&!['canal','art'].some(id=>(data.sections[k]||'').includes('href="#'+id+'"')))continue;
+   const v=hubFold(culture,'guide-'+k,dateLabel(k)+' · '+localCity(k,'th'),dateLabel(k)+' · '+localCity(k,'en'),'guide-date-fold');dateFolds.set(k,v);allDates.set(k,v);
+  }
+  for(const a of articles){
+   const k=first.get(a.dataset.topicTh),v=allDates.get(k)||top;
+   v.content.append(a);
+  }
+  for(const [k,v] of dateFolds){
+   for(const name of byDay.get(k)||[]){const a=byTitle.get(name);if(!a||first.get(name)===k)continue;
+    const button=document.createElement('button');button.className='hub-inline-link guide-reuse';button.dataset.hubAnchor=a.id;button.innerHTML=b(name,a.dataset.topicEn||name)+' ›';v.content.append(button);
+   }
+   const button=document.createElement('button');button.className='hub-inline-link';button.dataset.nav=k;button.innerHTML=b('ดูแผนเที่ยววันนี้','View today’s itinerary')+' ›';v.content.append(button);
+  }
+  // Old cross-page buttons are now represented by the guide sections below.
+  culture.querySelectorAll(':scope > p').forEach(p=>{if(p.querySelector('a[href="#canal"],a[href="#art"],a[href="#stops"]'))p.remove()});
+  culture.querySelector(':scope > h2')?.remove();const intro=culture.querySelector(':scope > p');if(intro)intro.remove();
+  // Background reading is available, but the trip dates come first.
+  culture.append(top.fold);
+ }
+ const extraSpecs=[['canal','ล่องเรือชมคลอง · จุดสังเกต','Canal cruise · landmarks'],['art','พิพิธภัณฑ์ Glyptotek · ลำดับการชม','Glyptotek · visit sequence'],['stops','The Power of Fashion · ชิ้นงานที่ควรชม','The Power of Fashion · objects to see']];
+ let artContent=null;
+ for(const [k,th,en] of extraSpecs){
+  if(!data.sections[k])continue;
+  // Discover the actual date from existing itinerary links rather than creating a new itinerary.
+  const date=data.days.find(d=>(data.sections[d]||'').includes('href="#'+k+'"'));
+  const parent=k==='stops'&&artContent?artContent:(dateFolds.get(date)?.content||culture||host);
+  const wrap=hubFold(parent,'hub-'+k,th,en,'guide-special-fold');
+  const s=prepareGuideSection(wrap.content,k);if(s){s.querySelector(':scope > h2')?.remove();if(k==='art')artContent=s;}
+ }
+ const search=root.querySelector('#guideLocalSearch');search.oninput=()=>{
+  const q=search.value.trim();const topGroups=[...root.querySelectorAll('.guide-date-fold')];
+  for(const group of topGroups){const match=!q||matches(norm(group.textContent),q);group.hidden=!match;if(q&&match)group.open=true}
+  for(const group of root.querySelectorAll('.guide-date-fold article,.guide-special-fold article')){
+   group.hidden=!!q&&!matches(norm(group.textContent),q);
+   const fold=group.closest('.topic-fold');if(fold)fold.hidden=group.hidden;
+  }
+  for(const sub of root.querySelectorAll('.guide-special-fold')){sub.hidden=!!q&&!matches(norm(sub.textContent),q);if(q&&!sub.hidden)sub.open=true}
+  for(const link of root.querySelectorAll('.guide-reuse'))link.hidden=!!q&&!matches(norm(link.textContent),q);
+ };
+}
+function renderReferencesHub(root){
+ root.innerHTML=hubHeading('แหล่งอ้างอิง','References')+'<div id="reference-current"></div>';
+ const cur=root.querySelector('#reference-current');
+ renderReferenceSection(cur,'sources',{stripHeading:true});
+ const {content}=hubFold(root,'reference-archive','หลักฐานการตรวจและบันทึกเก่า','Verification and historical records','archive-hub');
+ const p=document.createElement('p');p.className='hub-context';p.innerHTML=b('สำหรับสอบย้อนกลับเท่านั้น ไม่ใช้แทนกำหนดการรายวันและสถานะตั๋วปัจจุบัน','For traceability only; do not use these records in place of the current itinerary and ticket status.');content.append(p);
+ for(const [k,th,en] of [['review','ผลการตรวจแก้ R20','R20 verification and corrections'],['scope','ขอบเขตและวิธีตรวจสอบ','Scope and verification method'],['archive','บันทึกรุ่นเก่า (ไม่ใช่แผนปัจจุบัน)','Earlier records (not current itinerary)']]){
+  if(!data.sections[k])continue;const f=hubFold(content,'hub-'+k,th,en);renderReferenceSection(f.content,k,{stripHeading:true});
  }
 }
 

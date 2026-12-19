@@ -79,3 +79,46 @@ body[data-lang=en] .pron-star{display:inline!important;pointer-events:none;text-
 .timeline-event .licensed-photo img{width:100%;max-height:340px;object-fit:cover;object-position:center;border-radius:10px}
 .timeline-event.stay-card{border-left-color:#916bb4!important;background:#fff!important}
 @media(max-width:480px){.timeline-event{padding:15px 14px!important}.timeline-event>time{font-size:18px}.timeline-event>h3{font-size:18px}.timeline-event>p{font-size:16px}.timeline-event .story p{font-size:15px}.event-links{gap:8px}.event-links button{font-size:13px}.timeline-event>.story summary,.timeline-event>.event-actions summary,.timeline-event>.practical-note summary{font-size:15px}}
+/* Topic-specific, easily tapped disclosures: quieter than the itinerary heading, but unmistakably interactive. */
+article details.story > summary.story-disclosure,
+article button.story-link,
+.timeline-event > details.event-actions > summary,
+.timeline-event > details.practical-note > summary,
+.timeline-event > details.more-photos > summary{
+ position:relative;display:block;box-sizing:border-box;width:100%;min-height:50px;
+ padding:12px 42px 12px 13px!important;margin:4px 0!important;
+ background:#edf3fa!important;border:1px solid #b7cbe3!important;border-radius:10px!important;
+ color:#214d78!important;text-align:left;font-size:15px!important;font-weight:700;line-height:1.55;
+ list-style:none;white-space:normal;overflow-wrap:anywhere;
+}
+article details.story > summary.story-disclosure,article button.story-link{
+ display:flex;align-items:flex-start;gap:8px;
+}
+article .disclosure-label{min-width:0;flex:1}
+article .disclosure-icon{font-size:19px;color:#2456a0;line-height:1.25;padding-top:2px}
+article details.story > summary.story-disclosure::-webkit-details-marker,
+.timeline-event > details > summary::-webkit-details-marker{display:none}
+article details.story > summary.story-disclosure::marker,.timeline-event > details > summary::marker{content:''}
+article details.story > summary.story-disclosure::after,
+.timeline-event > details.event-actions > summary::after,
+.timeline-event > details.practical-note > summary::after,
+.timeline-event > details.more-photos > summary::after{
+ content:'⌄';position:absolute;right:14px;top:50%;transform:translateY(-56%);font-size:24px;line-height:1;color:inherit;
+}
+article details.story[open] > summary.story-disclosure::after,
+.timeline-event > details[open] > summary::after{content:'⌃'}
+article button.story-link::after{content:'›';position:absolute;right:14px;top:50%;transform:translateY(-53%);font-size:26px}
+.timeline-event > details.event-actions > summary{background:#edf6f1!important;border-color:#b7d5c7!important;color:#245f4d!important}
+.timeline-event > details.practical-note > summary{background:#f1f5fa!important}
+.timeline-event > details.more-photos > summary{background:#f6f7fa!important;border-color:#d3dbe6!important}
+.timeline-event > .story,.timeline-event > .story-link,.timeline-event > .event-actions,.timeline-event > .practical-note,.timeline-event > .more-photos{border-top:0!important;margin-top:9px!important;padding-top:0!important}
+.timeline-event > button.story-link{padding:12px 42px 12px 13px!important}
+.pron-star.glossary-term{color:inherit!important;text-decoration:underline dotted;text-underline-offset:3px;pointer-events:auto!important}
+.glossary-info{display:inline;font-size:.77em;font-weight:800;color:#2456a0;margin-left:2px;text-decoration:none}
+body[data-lang=en] .pron-star.glossary-term{pointer-events:auto!important;text-decoration:underline dotted!important}
+#readingDialog{max-height:85vh;overflow:auto;max-width:min(420px,calc(100vw - 28px))}
+#meaningBody h3{font-size:15px;font-weight:750;margin:14px 0 4px;color:#214d78}
+#meaningBody p{font-size:15px;line-height:1.75;margin:4px 0 12px}
+.glossary-sources{border-top:1px solid #dce4ec;padding-top:10px;margin:12px 0;color:#53687b;font-size:13px}
+.glossary-sources a{display:block;color:#185b91;font-size:13px;line-height:1.55;padding:5px 0;text-decoration:underline;overflow-wrap:anywhere}
+#readingDialog #readingClose{min-height:44px}

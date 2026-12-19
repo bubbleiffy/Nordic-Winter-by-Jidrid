@@ -187,7 +187,12 @@ function searchTrip(q){let results=$('searchResults');if(!results)return;let gro
 function jumpTo(k,target){if(k==='emergency'){if(page!=='index')navigate('index');let e=document.querySelector('[data-group="emergency"]');e.open=true;e.scrollIntoView({block:'start'});return}navigate(k);if(!target)return;requestAnimationFrame(()=>{let a=document.getElementById(target)||document.querySelector('[data-event-id="'+CSS.escape(target)+'"]');if(a){a.querySelectorAll(':scope > details,:scope > details > .event-body > details.story').forEach(d=>d.open=true);if(a.tagName==='DETAILS')a.open=true;a.scrollIntoView({block:'start'})}})}
 function storySources(s){let key=storyTitle(s,'th');let n=(data.culturalNotesR20||[]).find(x=>x.title===key)||(data.canalNotesR20||[]).find(x=>x.title===key);let urls=[...new Set([...(n?.id==='n05'?[]:(n?.sources||[])),...(SUP[n?.id]||[]),...([...s.querySelectorAll('a[href^="http"]')].map(a=>a.href).filter(u=>n?.id!=='n05'||u.includes('glyptoteket.com')))].map(u=>u.replace(/[.,;)]+$/,'')))];s.querySelectorAll('div.th p,div.en p').forEach(p=>{let t=p.textContent.trim();if(/^(แหล่ง(?:อ่านเพิ่มเติม)?\s*:|Official \/ reference source)/.test(t)){p.remove();return}const marker=p.innerHTML.search(/\n(?:แหล่ง(?:อ่านเพิ่มเติม)?\s*:)/);if(marker>=0)p.innerHTML=p.innerHTML.slice(0,marker)});s.querySelectorAll('a[href^="http"]').forEach(a=>{a.textContent=sourceName(a.href)+' ↗'});let existing=s.querySelector(':scope > small');if(existing)existing.remove();let refs=document.createElement('details');refs.className='source-small';let isPrivateRecord=['n06','n23','n55','n59','n65','n79'].includes(n?.id);refs.innerHTML='<summary>'+b('แหล่งข้อมูลและข้อจำกัด','Sources & evidence limits')+'</summary>'+(urls.length?urls.map(u=>sourceLink(u)).join(''):'')+'<p class="evidence-note">'+(urls.length?b('เนื้อหาจากคู่มือเชิงอรรถ R19/R20 แหล่งข้างต้นใช้ตรวจบริบท ห้ามถือว่าลิงก์เดียวพิสูจน์ทุกข้อความหรือเวลาจอง','Narrative from the R19/R20 footnote guide. These links support context, not proof of every detail or booking time.'):(isPrivateRecord?b('ที่มา: แผน R20 และข้อกำหนดของผู้เดินทาง เป็นแผนปฏิบัติ ไม่ใช่การยืนยันจากหน่วยงานภายนอก','Source: R20 itinerary and traveller instructions. This is a practical plan, not external confirmation.'):b('ที่มาคือคู่มือเชิงอรรถ/แผนที่ผู้เดินทางส่งให้ ยังไม่มีลิงก์ต้นฉบับเฉพาะหัวข้อนี้ จึงเป็นข้อมูลรอตรวจ ไม่ถือว่าตรวจสอบครบ','From the supplied footnote guide or itinerary; no topic-specific primary link is recorded. Pending source verification.')))+'</p>'+(n&&Number(n.id?.slice(1))>=66&&Number(n.id?.slice(1))<=78?'<p class="evidence-note">'+b('รหัสวัตถุ ห้อง และหน้าบทเสียงมาจาก R19 ต้องตรวจจากเอกสารนิทรรศการต้นฉบับ ลิงก์หน้านิทรรศการไม่ยืนยันรายละเอียดแต่ละชิ้น','Object codes, rooms and audio page numbers are R19 transcriptions; verify with the original exhibition material. The exhibition page does not verify individual objects.')+'</p>':'');if(!urls.length&&!isPrivateRecord){let flag=document.createElement('p');flag.className='evidence-note unverified-story';flag.innerHTML=b('ยังไม่มีแหล่งต้นฉบับเฉพาะหัวข้อนี้ · รอตรวจสอบ','Topic-specific primary source not recorded · verification pending');s.querySelector('summary').after(flag)}s.append(refs)}
 function rewriteSources(root){root.querySelectorAll('a[href^="http"]').forEach(a=>{let raw=a.textContent.trim();if(/^(?:↗\s*)?https?:\/\//i.test(raw)||/^Official \/ reference source/i.test(raw))a.textContent=sourceName(a.href)+' ↗';a.rel='noopener noreferrer'});root.querySelectorAll('.pron').forEach(p=>p.querySelectorAll('.th,.en').forEach(l=>{let val=l.textContent.replace(/^(?:คำอ่านโดยประมาณ|Thai phonetic guide):\s*/,'').trim();if(val&&!val.startsWith('('))l.textContent='('+val+')'}))}
-function referenceStory(root,k){cacheIndex();let ars=[...root.querySelectorAll(k.startsWith('d')?'article[data-event-id]':'section > article')];ars.forEach((a,i)=>{let target=a.dataset.eventId||'topic-'+k+'-'+i;a.id=target;let story=a.querySelector('details.story');if(story){let key=storyTitle(story,'th'),loc=canon.get(key);if(loc&&(loc.k!==k||loc.target!==target)){let btn=document.createElement('button');btn.className='story-link';btn.dataset.result=loc.k;btn.dataset.target=loc.target;btn.innerHTML=b('อ่านเรื่องราวและแหล่งอ้างอิง · '+key,'Story and sources · '+storyTitle(story,'en'))+' ›';story.replaceWith(btn)}else storySources(story)}let figs=[...a.querySelectorAll(':scope > figure')];if(figs.length>1){let more=document.createElement('details');more.className='more-photos';more.innerHTML='<summary>'+b('ภาพเพิ่มเติม','More photos')+'</summary>';figs[0].after(more);figs.slice(1).forEach(f=>more.append(f))}});rewriteSources(root)}
+function storyDisclosureLabel(th,en){
+ const topic=localPlaceName(String(th||en||'').trim());
+ const lead=/^(ทำไม|เรื่อง|วิธี|ข้อควร|การปั่น)/.test(topic)?'เรื่องน่ารู้: ':'เรื่องน่ารู้เกี่ยวกับ ';
+ return '<span class="disclosure-icon" aria-hidden="true">ⓘ</span><span class="disclosure-label">'+b(lead+topic,'About '+(en||topic))+'</span>';
+}
+function referenceStory(root,k){cacheIndex();let ars=[...root.querySelectorAll(k.startsWith('d')?'article[data-event-id]':'section > article')];ars.forEach((a,i)=>{let target=a.dataset.eventId||'topic-'+k+'-'+i;a.id=target;let story=a.querySelector('details.story');if(story){let key=storyTitle(story,'th'),en=storyTitle(story,'en'),loc=canon.get(key),label=storyDisclosureLabel(key,en);if(loc&&(loc.k!==k||loc.target!==target)){let btn=document.createElement('button');btn.className='story-link';btn.dataset.result=loc.k;btn.dataset.target=loc.target;btn.innerHTML=label;story.replaceWith(btn)}else{storySources(story);const summary=story.querySelector(':scope > summary');if(summary){summary.classList.add('story-disclosure');summary.innerHTML=label}}}let figs=[...a.querySelectorAll(':scope > figure')];if(figs.length>1){let more=document.createElement('details');more.className='more-photos';more.innerHTML='<summary>'+b('ภาพเพิ่มเติม','More photos')+'</summary>';figs[0].after(more);figs.slice(1).forEach(f=>more.append(f))}});rewriteSources(root)}
 function collapseEvents(root){root.querySelectorAll('article[data-event-id]').forEach(a=>{let header=a.querySelector(':scope > h3');if(!header)return;let time=a.querySelector(':scope > time'),pron=a.querySelector(':scope > .pron');let d=document.createElement('details');d.className='event-detail';let sum=document.createElement('summary');sum.className='event-summary';if(time)sum.append(time);sum.append(header);if(a.dataset.kind!=='plan'){let tag=document.createElement('span');tag.className='summary-kind';tag.innerHTML=a.dataset.kind==='backup'?b('แผนสำรอง','BACKUP'):b('เสริม / เงื่อนไข','OPTIONAL / conditional');sum.append(tag)}if(pron)sum.append(pron);d.append(sum);let content=document.createElement('div');content.className='event-body';[...a.childNodes].forEach(n=>content.append(n));if(!content.querySelector('.story,.story-link')&&/(?:train|station|bus|metro|ferry|transfer|check.in|airport|luggage|storage|walk|ticket)/i.test(header.textContent+' '+content.textContent)){let ps=[...content.querySelectorAll(':scope > p')];if(ps.length){let ul=document.createElement('ul');ul.className='practical-steps';ps[0].before(ul);ps.forEach(p=>{let li=document.createElement('li');li.append(...p.childNodes);ul.append(li);p.remove()})}}d.append(content);a.append(d);});}
 function makeGuidePage(root){cacheIndex();root.querySelectorAll('#culture article').forEach((a,i)=>{let s=a.querySelector('details.story');if(s&&!a.querySelector('h3')){let key=storyTitle(s,'th'),loc=canon.get(key);if(loc&&(loc.k!=='culture'||loc.target!=='topic-culture-'+i)){/* referenceStory handles duplicate */}}});}
 
@@ -413,51 +418,69 @@ function buildTimeline(root,k){
  });
  if(!good&&(ledger.length||tasks.length)){root.insertAdjacentHTML('beforeend','<section class="other-actions"><h3>'+b('ตั๋วและสิ่งที่ต้องทำเพิ่มเติมในวันนี้','Other tickets and actions today')+'</h3>'+actionPanel(ledger,tasks,k)+'</section>')}
  const section=root.querySelector('#'+k);placeDayNotes(section,events,k,good);if(good&&k==='d22'&&events[0]?.classList.contains('stay-card')){events[events.length-1].after(events[0]);}
- root.querySelectorAll('details.story > summary').forEach(s=>{s.innerHTML=b('ⓘ อ่านเพิ่มเติมเกี่ยวกับสถานที่','ⓘ Read more about this place')});
- root.querySelectorAll('.story-link').forEach(s=>{s.innerHTML=b('ⓘ อ่านเรื่องราวของสถานที่','ⓘ Read the story of this place')+' ›'});
+ // Keep topic-specific disclosure titles created by referenceStory.
 }
 function ticketIndex(){
  return '<h2>'+b('ตั๋ว การจอง และสิ่งที่ต้องทำ','Booking & Tickets Checklist')+'</h2><p>'+b('เลือกวันที่เพื่อดูตั๋วและรายการที่ต้องทำใต้กำหนดการของแต่ละกิจกรรม','Choose a date to find tickets and actions underneath the relevant activity.')+'</p>'+progress(null)+data.days.map(k=>{const items=data.checklist[k],n=items.filter(x=>state.checks[x.id]).length;return '<button class="ticket-day" data-nav="'+k+'"><span><strong>'+dateLabel(k)+'</strong><span>'+city(k)+'</span></span><small>'+n+' / '+items.length+' ›</small></button>'}).join('');
 }
+// Public, source-backed vocabulary only. Never embeds a family's travel details.
+const GLOSSARY={
+ 'andelskassen foyer':{pron:'แอนเดิลส์คัสเซิน ฟัวเย',th:'โถงด้านหน้าทางเข้าผลงาน As Seen Below ของ James Turrell ภายในพิพิธภัณฑ์ ARoS ชื่อนี้มาจาก Andelskassen ซึ่งเป็นธนาคารผู้สนับสนุนพิพิธภัณฑ์ ไม่ใช่ธนาคารอีกแห่งที่ต้องเดินทางไป',en:'The foyer at the entrance to James Turrell’s As Seen Below inside ARoS, named after the museum’s bank partner Andelskassen. It is not a separate bank location.',doTh:'ให้มองหาชื่อโถงนี้และไปตามชั้นกับเวลาที่ระบุไว้บนตั๋วของเรา รอบชมพระอาทิตย์ขึ้นและตกเริ่มและสิ้นสุดที่โถงนี้',doEn:'Look for this named foyer and follow the floor and arrival time on your ticket. The sunrise and sunset sessions begin and end here.',sources:[['ARoS and Andelskassen Enter Strategic Partnership','https://www.aros.dk/en/press-releases-and-press-contact/press/aros-and-andelskassen-enter-strategic-partnership/'],['foyer — Den Danske Ordbog','https://ordnet.dk/ddo/ordbog/foyeren'],['andelskasse — Den Danske Ordbog','https://ordnet.dk/ddo/ordbog/andelskasse']]},
+ 'bagagebokse':{pron:'บากาเชอ บ็อกเซอ',th:'คำภาษาเดนมาร์กที่หมายถึงตู้ล็อกเกอร์สำหรับฝากสัมภาระ สถานี Aarhus H มีบริการตู้ประเภทนี้',en:'Danish for luggage lockers; Aarhus H lists them among its station facilities.',doTh:'มองหาป้ายชื่อนี้เมื่อต้องการฝากกระเป๋า ตรวจขนาดตู้ ค่าบริการ และวิธีเปิดรับกระเป๋าจากป้ายจริงก่อนจ่ายเงิน',doEn:'Look for this sign when depositing bags; check the actual size, charge and retrieval instructions before paying.',sources:[['Aarhus Hovedbanegård — DSB','https://www.dsb.dk/stationer/aarhus-h']]},
+ 'spor':{pron:'สปอร์',th:'ในบริบทของสถานีรถไฟเดนมาร์ก คำนี้หมายถึงรางรถไฟ เลขที่ตามหลังคำนี้คือหมายเลขรางที่ใช้ระบุจุดขึ้นรถ เช่น Spor 3 คือรางหมายเลข 3',en:'In a Danish railway station, this means track; the following number identifies the track used to board, e.g. Spor 3 means track 3.',doTh:'ดูเลขรางบนจอประกาศของสถานี แล้วตรวจหมายเลขขบวนและปลายทางอีกครั้ง เพราะรางอาจเปลี่ยนได้',doEn:'Check the track on the live departure board, then confirm the train number and destination.',sources:[['spor — Den Danske Ordbog','https://www.ordnet.dk/ddo/ordbog/spor']]},
+ 'as seen below':{pron:'แอส ซีน บิโลว์',th:'ชื่อผลงานศิลปะของ James Turrell ที่ ARoS เป็นห้องรูปโดมซึ่งออกแบบให้ผู้ชมสัมผัสแสง สี และการรับรู้ท้องฟ้า',en:'James Turrell’s dome-shaped artwork at ARoS, designed to change how visitors experience light, colour and the sky.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace']]},
+ 'skyspace':{pron:'สกายสเปซ',th:'คำที่ใช้เรียกพื้นที่ศิลปะของ James Turrell ที่ทำให้ท้องฟ้าและแสงเป็นส่วนหนึ่งของงาน ที่ ARoS มีช่องเปิดบนโดมให้สังเกตการรับรู้สีของท้องฟ้า',en:'A type of artwork by James Turrell in which the sky and light are part of the experience. At ARoS, an aperture in the dome lets visitors observe changing perception of sky colour.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace']]},
+ 'colour shift':{pron:'คัลเลอร์ ชิฟต์',th:'รูปแบบการชม As Seen Below ที่ปิดช่องเปิดสู่ท้องฟ้า แล้วใช้แสงสีภายในให้เราสังเกตว่ารูปร่างและขอบเขตของห้องดูเปลี่ยนไปอย่างไร',en:'A mode of As Seen Below with the sky aperture closed, focusing attention on how interior light and colour change the perceived space.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace']]},
+ 'twilight at sunset':{pron:'ทไวไลต์ แอ็ต ซันเซ็ต',th:'รอบชมงาน As Seen Below ช่วงพระอาทิตย์ตก ช่องเปิดบนโดมเปิดให้เห็นท้องฟ้า ขณะที่แสงในห้องเปลี่ยนสีสัมพันธ์กับแสงธรรมชาติ',en:'The sunset session of As Seen Below, with an open sky aperture and interior lighting that changes as the natural light changes.',doTh:'ไปถึงโถงนัดพบตามเวลาในตั๋ว แล้วสังเกตว่าท้องฟ้าดูเปลี่ยนสีอย่างไรเมื่อแสงในห้องเปลี่ยน',doEn:'Arrive at the meeting foyer as instructed on your ticket; observe how the sky appears to change as the interior light shifts.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace'],['ARoS and Andelskassen Enter Strategic Partnership','https://www.aros.dk/en/press-releases-and-press-contact/press/aros-and-andelskassen-enter-strategic-partnership/']]},
+ 'open sky':{pron:'โอเพิน สกาย',th:'รูปแบบการชม As Seen Below ที่เปิดช่องบนโดมให้มองเห็นท้องฟ้าและสังเกตแสงธรรมชาติ',en:'A mode of As Seen Below with the dome aperture open to the sky and natural light.',sources:[['As Seen Below – The Dome, a Skyspace — ARoS','https://www.aros.dk/en/skyspace']]}
+};
 function markReadings(root){
  const dict=new Map();
  Object.values(LOCAL_CITIES).forEach(a=>dict.set(a[0].toLowerCase(),a[2]));
  Object.entries(data?.pronunciationsR20||{}).forEach(([k,v])=>{if(v?.th)dict.set(k.toLowerCase(),v.th)});
- // Only specifically recorded place/venue terms, never every Latin word, people, acronyms or ticket codes.
+ Object.entries(GLOSSARY).forEach(([k,v])=>dict.set(k,v.pron));
  (companionNames()||[]).forEach(n=>dict.delete(n.toLowerCase()));
  const special='.*+?^${}()|[]\\'; const keys=[...dict.keys()].sort((a,b)=>b.length-a.length).map(x=>[...x].map(c=>special.includes(c)?'\\'+c:c).join(''));
+ if(!keys.length)return;
  const re=new RegExp('(?<![\\p{Script=Latin}])(?:'+keys.join('|')+')(?![\\p{Script=Latin}])','giu');
- const seen=new Set();
- // City names have a reading already in the date heading; avoid repeating it on each card.
- const cityHeader=root.querySelector('.city-label');
- if(cityHeader){for(const m of cityHeader.textContent.matchAll(re))seen.add(m[0].toLowerCase())}
+ const seen=new Set(),seenGlossary=new WeakMap();
+ const cityHeader=root.querySelector('.city-label');if(cityHeader){for(const m of cityHeader.textContent.matchAll(re))seen.add(m[0].toLowerCase())}
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];let n;
  while(n=walker.nextNode()){
-   const p=n.parentElement;if(!p||p.closest('.en,.pron-star,.pron,.city-label,script,style,input,textarea,select,option,code,button,a,summary,figcaption,.photo-credit-fold,time,.ticket-amount,.evidence-note,.day-sources,.source-small'))continue;
-   if(!p.closest('.th, h3, .ticket-line > strong, .timeline-event p, .story p'))continue;
+   const p=n.parentElement;if(!p||p.closest('.pron-star,.pron,.city-label,script,style,input,textarea,select,option,code,button,a,summary,figcaption,.photo-credit-fold,time,.ticket-amount,.evidence-note,.day-sources,.source-small'))continue;
+   if(!p.closest('.th,.en,h3,.ticket-line > strong,.timeline-event p,.story p'))continue;
    nodes.push(n)
  }
  for(const node of nodes){
-  const t=thaiProse(node.nodeValue),frag=document.createDocumentFragment();let offset=0;
-  if(!keys.length){node.nodeValue=t;continue}
+  const p=node.parentElement,isEn=!!p.closest('.en'),t=isEn?node.nodeValue:thaiProse(node.nodeValue),frag=document.createDocumentFragment();let offset=0;
+  const card=p.closest('article, .note-body, .event-actions')||root;
+  let perCard=seenGlossary.get(card);if(!perCard){perCard=new Set();seenGlossary.set(card,perCard)}
   for(const m of t.matchAll(re)){
-   const term=m[0],key=term.toLowerCase(),end=m.index+term.length;
-   if(seen.has(key))continue;seen.add(key);
-   if(/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end)))continue; // already has an inline reading
+   const term=m[0],key=term.toLowerCase(),end=m.index+term.length,g=GLOSSARY[key];
+   if(g){if(['colour shift','twilight at sunset','open sky','skyspace','as seen below'].includes(key)&&!p.closest('article')?.textContent.match(/ARoS|James Turrell|As Seen Below/i))continue;
+    const scope=(isEn?'en:':'th:')+key;if(perCard.has(scope))continue;perCard.add(scope);
+   }else{if(isEn||seen.has(key))continue;seen.add(key);if(/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end)))continue;}
    const reading=dict.get(key);if(!reading)continue;
    frag.append(document.createTextNode(t.slice(offset,m.index)));
-   const btn=document.createElement('button');btn.type='button';btn.className='pron-star';btn.dataset.term=term;btn.dataset.pron=reading;btn.setAttribute('aria-label','คำอ่าน '+term);btn.append(document.createTextNode(term));const star=document.createElement('sup');star.textContent='*';btn.append(star);frag.append(btn);offset=end;
+   const btn=document.createElement('button');btn.type='button';btn.className='pron-star'+(g?' glossary-term':'');btn.dataset.term=term;btn.dataset.pron=reading;
+   if(g)btn.dataset.glossary=key;
+   btn.setAttribute('aria-label',g?term+' — คำอ่านและความหมาย / Pronunciation and meaning':'คำอ่าน '+term);btn.append(document.createTextNode(term));
+   const star=document.createElement('sup');star.className='reading-star';star.textContent='*';btn.append(star);
+   if(g){const info=document.createElement('span');info.className='glossary-info';info.textContent='ⓘ';info.setAttribute('aria-hidden','true');btn.append(info)}
+   frag.append(btn);offset=end;
   }
   if(offset){frag.append(document.createTextNode(t.slice(offset)));node.replaceWith(frag)}else node.nodeValue=t;
  }
- // Clean names in Thai disclosure labels without adding pronunciation markers.
  root.querySelectorAll('summary .th,.story-link .th').forEach(x=>x.textContent=thaiProse(x.textContent));
 }
 function showReading(btn){
- let dialog=$('readingDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='readingDialog';dialog.innerHTML='<form method="dialog"><div id="readingTerm"></div><p id="readingValue"></p><small id="readingLimit"></small><button type="submit">ปิด</button></form>';document.body.append(dialog)}
+ let dialog=$('readingDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='readingDialog';dialog.innerHTML='<form method="dialog"><div id="readingTerm"></div><p id="readingValue"></p><small id="readingLimit"></small><div id="meaningBody"></div><button type="submit" id="readingClose">ปิด</button></form>';document.body.append(dialog)}
+ const g=GLOSSARY[btn.dataset.glossary];
  $('readingTerm').textContent=btn.dataset.term;
- $('readingValue').textContent=btn.dataset.pron?'('+btn.dataset.pron+')':'ยังไม่มีคำอ่านที่ตรวจสอบได้';
- $('readingLimit').textContent=btn.dataset.pron?'คำอ่านภาษาไทยโดยประมาณ ไม่ใช่การยืนยันเสียงเจ้าของภาษา':'';
+ $('readingValue').textContent=btn.dataset.pron?'('+btn.dataset.pron+')':'';
+ $('readingLimit').textContent=btn.dataset.pron?msg('คำอ่านภาษาไทยโดยประมาณ','Approximate Thai phonetic guide'):'';
+ $('meaningBody').innerHTML=g?'<h3>'+msg('หมายถึงอะไร','What it means')+'</h3><p>'+E(msg(g.th,g.en))+'</p>'+(g.doTh?'<h3>'+msg('เมื่อไปถึง ให้ทำอะไร','What to do there')+'</h3><p>'+E(msg(g.doTh,g.doEn))+'</p>':'')+'<div class="glossary-sources"><strong>'+msg('แหล่งอ้างอิง','Sources')+'</strong>'+g.sources.map(([title,url])=>sourceLink(url,title)).join('')+'</div>':'';
+ $('readingClose').textContent=msg('ปิด','Close');
  if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');
 }
 

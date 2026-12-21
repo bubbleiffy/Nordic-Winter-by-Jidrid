@@ -361,3 +361,14 @@ body[data-page=daily] .event-links button,body[data-page=daily] .event-links a{f
 .way-caution{border-left:4px solid #b07025;background:#fff6e7;padding:.35rem .75rem;border-radius:6px;margin-bottom:1rem}
 .way-sources{margin-top:.7rem;border-top:1px solid #d5dee9;padding-top:.6rem}
 .way-sources>summary{cursor:pointer;font-size:.94em;color:#52667c}
+
+/* Clear stage labels and illustrative destination signs for first-time travellers. */
+.way-step-title{display:block;color:#254d76;font-size:1.04em;line-height:1.45;margin:0 0 .4rem}
+.way-sign-label{margin:.75rem 0 .3rem;font-size:.88em;color:#52667c}
+.way-sign{display:grid;gap:.3rem;padding:.75rem .85rem;border-radius:10px;border:1px solid #bdcdd9;margin:.45rem 0;line-height:1.4}
+.way-sign strong{font-size:1.4em;letter-spacing:.02em;background:#253345;color:#fff;border-radius:6px;padding:.5rem .65rem;display:block;overflow-wrap:anywhere}
+.way-sign.yes{border-color:#78aa8b;background:#ebf7ef;color:#285b3a}
+.way-sign.no{border-color:#d3aaa5;background:#fff1ef;color:#963f35}
+.way-ask{border:1px solid #c4d5e7;border-radius:10px;background:#f2f7fc;padding:.85rem;margin:.7rem 0}
+.way-ask strong,.way-ask>span{display:block}
+.way-ask>span{margin-top:.35rem;color:#425e75;font-size:.9em}

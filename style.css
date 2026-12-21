@@ -241,3 +241,32 @@ button.guide-group.group-page{width:100%;display:flex;align-items:center;gap:10p
 #reference-current #sourceFilter{margin-bottom:10px}
 .hub-fold[hidden],.hub-fold article[hidden],.guide-reuse[hidden],.topic-fold[hidden]{display:none!important}
 @media(max-width:480px){button.guide-group.group-page{padding:13px 14px;min-height:63px}.hub-title{font-size:22px}.hub-fold>summary{font-size:15px;padding-left:12px}.hub-content{padding:8px}.hub-mini-nav{gap:6px}.hub-mini-nav>button{font-size:13px}}
+
+/* Compact, contextual transport guide */
+.dk-guide{margin:0 0 1.2rem;background:#fff;border:1px solid #d8e2e2;border-radius:14px;padding:1rem;scroll-margin-top:160px}
+.dk-guide h3{margin:0 0 .8rem;color:#225b4a;font-size:1.23rem}
+.dk-guide h4{margin:1.2rem 0 .55rem;font-size:1.03rem;color:#20453f}
+.dk-recommend{background:#e5f4ed;border-left:4px solid #43826e;border-radius:10px;padding:.9rem}
+.dk-recommend strong{color:#225b4a;display:block}
+.dk-recommend p,.dk-fares p{margin:.6rem 0 0}
+.dk-fares{margin-top:1rem}
+.dk-fares table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.89rem}
+.dk-fares td,.dk-fares th{padding:.5rem .25rem;text-align:right;border-bottom:1px solid #dce3e8;word-break:normal}
+.dk-fares td:first-child,.dk-fares th:first-child{text-align:left}
+.dk-fares .dk-total{background:#edf5f1;font-weight:700}
+.dk-fold{margin:.55rem 0!important;scroll-margin-top:160px}
+.dk-steps{padding-left:1.6rem;margin:.35rem 0;line-height:1.65}
+.dk-steps li{padding:.2rem 0 .6rem .15rem;border-bottom:1px solid #e3e8ee;margin-bottom:.45rem}
+.dk-steps li:last-child{border-bottom:none}
+.dk-links{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0 0}
+.dk-links a{display:inline-block;font-size:.85rem;padding:.4rem .6rem;border:1px solid #c8d5de;border-radius:8px;color:#255681;text-decoration:underline;overflow-wrap:anywhere}
+.dk-vocab dt{font-weight:700;margin-top:.7rem}
+.dk-vocab dd{margin:.1rem 0 .6rem}
+.dk-verified{display:block;margin:.7rem 0;color:#64748b}
+.dk-card-help{border-top:1px solid #d7e2ec;margin-top:.8rem;padding-top:.7rem}
+.dk-card-help>strong{display:block;color:#28527b}
+.dk-card-help p{font-size:.94rem;margin:.5rem 0;color:#35465a}
+.dk-mode-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.25rem 0}
+.dk-mode-row button{font-size:.85rem}
+.dk-day-link{margin:.6rem 0 1rem}
+.dk-day-link .topic-button{border-color:#c5ded1;background:#edf7f1;color:#245b49}

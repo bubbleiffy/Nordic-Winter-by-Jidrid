@@ -84,7 +84,7 @@ function render(){
  if(hubFor(page)==='references'){renderReferencesHub(p);return}
  if(data.days.includes(page)){
  p.innerHTML=dayControls(page)+'<details class="day-settings"><summary>'+b('แผนเสริมและทางเลือกเมื่อล่าช้า','Optional stops and fallback choices')+'</summary>'+skipGuide(page)+'</details>';
- p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);markReadings(p);return;
+ p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);markReadings(p);return;
  }
  if(data.sections[page]){p.append(safeHtml(data.sections[page]));enhanceCards();if(['culture','canal','art','stops'].includes(page))referenceStory(p,page);else rewriteSources(p);if(page==='bags')formatLuggage(p);else formatReferencePages(p,page);markReadings(p);
  if(page==='bags'){p.querySelectorAll('.lj-task').forEach(o=>{const v=!!state.bags[o.dataset.key];o.setAttribute('aria-pressed',v);o.dataset.done=v?'1':'0'})}
@@ -868,8 +868,9 @@ function restoreCostInputs(){
 }
 function renderTicketHub(root){
  root.innerHTML=hubHeading('ตั๋วและค่าใช้จ่าย','Tickets & costs')+
-  '<div class="hub-mini-nav"><button type="button" data-hub-anchor="ticket-days">'+b('ตั๋วและสิ่งที่ต้องทำ','Tickets & actions')+'</button><button type="button" data-hub-anchor="ticket-costs">'+b('งบและการชำระเงิน','Budget & payments')+'</button></div>'+
+  '<div class="hub-mini-nav"><button type="button" data-hub-anchor="dk-transport">'+b('วิธีขึ้นรถและซื้อตั๋ว','Boarding & fares')+'</button><button type="button" data-hub-anchor="ticket-days">'+b('ตั๋วและสิ่งที่ต้องทำ','Tickets & actions')+'</button><button type="button" data-hub-anchor="ticket-costs">'+b('งบและการชำระเงิน','Budget & payments')+'</button></div>'+
   '<section id="ticket-days"><h3>'+b('ตั๋วและงานที่ต้องทำในแต่ละวัน','Tickets & daily actions')+'</h3>'+progress(null)+'<div class="hub-day-list"></div></section><section id="ticket-costs"><h3>'+b('งบและการชำระเงิน','Budget & payments')+'</h3></section>';
+ root.querySelector('#ticket-days').insertAdjacentHTML('beforebegin',dkGuide());
  const list=root.querySelector('.hub-day-list');
  for(const k of data.days){
   const tasks=data.checklist[k]||[],ledger=data.ticketLedgerR20?.[k]||[],done=tasks.filter(x=>state.checks[x.id]).length;
@@ -975,6 +976,140 @@ function renderReferencesHub(root){
  for(const [k,th,en] of [['review','ผลการตรวจแก้ R20','R20 verification and corrections'],['scope','ขอบเขตและวิธีตรวจสอบ','Scope and verification method'],['archive','บันทึกรุ่นเก่า (ไม่ใช่แผนปัจจุบัน)','Earlier records (not current itinerary)']]){
   if(!data.sections[k])continue;const f=hubFold(content,'hub-'+k,th,en);renderReferenceSection(f.content,k,{stripHeading:true});
  }
+}
+
+// Public, general Denmark transport guidance verified 21 Dec 2026.
+// No booking, private route, passenger identity or location is published here.
+// Fare estimates are read from the traveller's locally imported R20 only.
+const DK_LINKS={
+ planner:['Rejseplanen','https://www.rejseplanen.dk/webapp/'],
+ rk:['Rejsekort – how to travel','https://www.rejsekort.dk/en-us/get-help/general/how-to-travel-with-the-app'],
+ transfers:['Rejsekort – transfers','https://www.rejsekort.dk/en-us/features-of-the-app'],
+ payment:['Rejsekort – payments','https://www.rejsekort.dk/en-us/get-help/general/prices-payment-and-discounts'],
+ dsb:['DSB – Check in','https://www.dsb.dk/en/all-tickets/check-in'],
+ dsbrules:['DSB – Check in terms','https://www.dsb.dk/en/about-dsb/terms-and-conditions/dsb-app/dsb-app-check-in-terms-and-conditions'],
+ single:['DOT – Single tickets','https://www.publictransport.dk/tickets/single-tickets'],
+ zone:['DSB – Single & zone ticket terms','https://www.dsb.dk/en/about-dsb/terms-and-conditions/terms-for-the-purchase-and-use-of-single-tickets-and-zone-tickets'],
+ orange:['DSB – Orange tickets','https://www.dsb.dk/en/all-tickets/orange'],
+ seat:['DSB – Seat reservations','https://www.dsb.dk/en/all-tickets/seat-reservations'],
+ train:['DSB – Valid ticket before boarding','https://www.dsb.dk/en/about-dsb/customer-ambassador/control-fee'],
+ bag:['DSB – Luggage','https://www.dsb.dk/en/all-about-the-journey/on-the-train/luggage'],
+ metro:['Metro – Tickets','https://m.dk/en/travel-with-the-metro/tickets/'],
+ metroguide:['Metro – Visitor guide','https://m.dk/en/travel-with-the-metro/copenhagen-public-transport-a-complete-guide-for-visitors/'],
+ city:['DOT – City Pass','https://www.publictransport.dk/tickets/citypass'],
+ dot:['DOT – Getting around','https://www.publictransport.dk/getting-around'],
+ aarhus:['Midttrafik – Tourists','https://midttrafik.dk/english/tickets/tourists/'],
+ aarhusdoors:['Midttrafik – Boarding and ticket inspection','https://www.midttrafik.dk/english/customer-service/travel-rules/travel-rules-bus-letbanen-and-midtjyske-jernbaner/tickets-and-ticket-checks/'],
+ basic:['Basiskort – Travel instructions','https://www.basiskort.dk/en-us/get-help/travel-with-basiskort'],
+ basicbuy:['Basiskort – Anonymous card and balance rules','https://www.basiskort.dk/en-us/get-help/the-anonymous-basiskort'],
+ basicsales:['Basiskort – Sales locations','https://www.basiskort.dk/en-us/sales-and-service-locations'],
+ basicprice:['Basiskort – Buying a card','https://www.basiskort.dk/en-us/get-help/buying-and-ordering-basiskort'],
+ rb:['Rejsebillet – App functions','https://www.rejsebillet.dk/en-us/app-functionality'],
+ rbpay:['Rejsebillet – Payment','https://www.rejsebillet.dk/en-us/get-help/prices-and-payment'],
+ retired:['Rejsekort – Physical card discontinued','https://www.rejsekort.dk/en-us']
+};
+const DK_MODES={
+ bus:{title:['🚌 รถบัส (Bus)','🚌 Bus'],steps:[
+ ['ที่ป้าย ให้ดูชื่อป้าย เลขสาย และปลายทางบนจอหน้า/ข้างรถ เทียบกับ Rejseplanen ให้ตรงทั้งสามอย่าง รถเลขเดียวกันไปได้สองทิศทาง','At the stop, match the stop, route number and destination display to Rejseplanen; one route may run in both directions.'],
+ ['เตรียมตั๋วที่ใช้ได้สำหรับทุกคนหรือเช็กอินในแอปก่อนขึ้น ยืนให้คนขับเห็น ใช้ประตูที่อนุญาตตามป้ายบนรถ หากไม่แน่ใจให้ถามคนขับที่ประตูหน้า อย่ากดเช็กอินซ้ำถ้าใช้งานตั๋วใบเดิมอยู่','Have valid tickets for everyone or app check-in before boarding. Stand where the driver can see you. Follow door signage; ask the driver at the front if unsure. Do not check in again on a valid pre-purchased ticket.'],
+ ['ขึ้นแล้วให้นั่งหรือจับราว ดูชื่อป้ายถัดไปบนจอ และกดปุ่ม STOP ก่อนถึงป้ายลงหนึ่งป้าย เมื่อรถหยุดให้ลงตามทางออกที่กำหนด','Sit or hold a rail, follow the next-stop display and press STOP ahead of your destination. Exit at the designated doors when stopped.'],
+ ['หากต่อรถ ใช้กฎของตั๋วชนิดที่เลือกไว้ด้านบน ไม่ซื้อใหม่โดยอัตโนมัติ แต่ต้องเช็กโซน เวลา และสิทธิ์เปลี่ยนรถก่อน','When transferring, follow your ticket method’s rules. Do not automatically buy twice; check zones, validity and transfer rights.']
+ ],links:['dot','single']},
+ aarhus:{title:['🚌 รถบัสเมือง Aarhus และ Letbanen','🚌 Aarhus buses and Letbanen'],steps:[
+ ['รถบัสเมืองสีเหลืองใน Aarhus ขึ้นและลงได้ทุกประตู แต่ซื้อเงินสดบนรถไม่ได้ และรถราง Letbanen ต้องมีตั๋วก่อนขึ้นเช่นกัน','Yellow Aarhus city buses allow any boarding or exit door, but do not sell cash tickets onboard. Letbanen also requires a valid ticket before boarding.'],
+ ['ซื้อด้วย Rejsebillet หรือเช็กอิน Rejsekort/DSB App ก่อนขึ้น หากใช้ Basiskort ให้ใช้เครื่องสีเหลืองที่ประตูกลางรถบัส และที่ชานชาลารถรางก่อนขึ้น','Buy through Rejsebillet or check in with Rejsekort/DSB before boarding. For Basiskort use the yellow reader at the bus middle door or light-rail platform before boarding.'],
+ ['จอปลายทางและปุ่ม STOP ของรถบัสใช้เหมือนรถบัสทั่วไป สำหรับรถราง ให้ดูสายและปลายทางที่ชานชาลา รอให้คนลงก่อนและเปิดประตูด้วยปุ่มหากจำเป็น','Use the bus destination display and STOP button. For the light rail, check line and direction at the platform, allow people off first and press the door button if needed.'],
+ ['ถ้าเป็นรถบัสภูมิภาค รถหลายสายรับเงินสด DKK จากคนขับ แต่ไม่ใช่ทุกสาย อย่าพึ่งวิธีนี้หากยังไม่ได้ตรวจ','Many regional buses sell tickets for DKK cash through the driver, but not all; do not rely on this unverified.'],
+ ['ถ้าเดินเที่ยวได้ตามแผน ไม่ต้องซื้อตั๋วรถบัสเผื่อไว้ล่วงหน้า','If walking as planned is feasible, do not pre-buy an unnecessary bus ticket.']
+ ],links:['aarhus','aarhusdoors','basic']},
+ metro:{title:['Ⓜ️ Metro (M1–M4)','Ⓜ️ Metro (M1–M4)'],steps:[
+ ['มองหาป้าย M ที่ทางเข้าสถานีและเดินลงไปตามป้ายสาย M1, M2, M3 หรือ M4 ตรวจปลายทางบนจอชานชาลา ไม่ใช่ดูเพียงเลขสาย','Look for the M station sign and follow M1, M2, M3 or M4. Match the destination display, not only the line number.'],
+ ['Metro ไม่มีประตูกั้นตั๋ว จึงต้องมีตั๋วหรือเช็กอินที่ถูกต้องก่อนขึ้น การแตะบัตรเครดิตหรือ Apple Pay ที่เครื่องเฉย ๆ ไม่ใช่ตั๋ว','Metro has no ticket gates. Buy a valid ticket or check in before boarding. Tapping an ordinary payment card or Apple Pay alone is not a ticket.'],
+ ['ยืนหลังแนวกั้น รอให้ประตูกั้นชานชาลาและประตูรถเปิด ให้คนลงก่อนแล้วขึ้น ไม่ต้องกด STOP รถไฟหยุดตามสถานี ดูป้ายชื่อสถานีบนจอ','Wait behind the platform barrier and allow alighting passengers first. No STOP button is needed: follow the station display.'],
+ ['เมื่อเปลี่ยนสายให้ตามป้าย Transfers/เส้นทางต่อรถ และตรวจทิศทางใหม่ ถ้าใช้ Rejsekort App ไม่ต้องเช็กอินซ้ำ แต่ถ้าใช้ DSB Check-in ให้ลงทะเบียนเมื่อเปลี่ยนประเภทพาหนะ','Follow transfer signs and recheck direction. With Rejsekort App no new check-in is needed; with DSB Check-in register a change of transport mode.'],
+ ['ตั๋วรายเที่ยว Metro 2 โซนที่เผยแพร่คือ 24 DKK/ผู้ใหญ่ อายุ 75 นาที; 3 โซน 30 DKK อายุ 90 นาที เช็กโซนของเส้นทางจริงก่อนซื้อ','Published Metro adult single fares: DKK 24 for 2 zones (75 minutes), DKK 30 for 3 zones (90 minutes). Verify the actual journey zones before purchase.']
+ ],links:['metro','metroguide','single']},
+ strain:{title:['🚆 S-tog (เอส-โทว) · รถไฟชานเมือง','🚆 S-train · suburban railway'],steps:[
+ ['มองหาสัญลักษณ์ S ที่สถานีและดูจอเที่ยวออก (Afgange) เลือกตัวอักษรสาย เช่น A หรือ B และปลายทางให้ตรงผลค้นหา ตรวจ Spor/ชานชาลาอีกครั้ง','Find the S sign and departure board (Afgange). Match the line letter such as A or B and the destination; recheck platform (Spor).'],
+ ['ไม่มีประตูกั้นตรวจตั๋ว ก่อนขึ้นต้องมีตั๋วหรือเช็กอินแล้ว ให้คนลงก่อน กดปุ่มเปิดประตูเมื่อไฟแสดงพร้อมหากประตูไม่เปิดเอง','There are no ticket gates. Hold a valid ticket or check in before boarding, allow passengers off first, and press the door button if needed.'],
+ ['ดูชื่อสถานีถัดไปจากจอและเสียงประกาศ ไม่ต้องกด STOP สำหรับ S-tog เตรียมตัวลงเมื่อใกล้ถึงสถานี และตรวจป้ายรถเที่ยวต่อ','Follow the next-station display/announcement. No STOP button is required for S-trains; prepare to alight and check signs for the onward connection.'],
+ ['เลือกที่นั่งว่างที่เหมาะกับชั้นโดยสาร ไม่จำเป็นต้องซื้อตั๋วจองที่นั่ง S-tog; ระวังไม่วางกระเป๋ากีดขวางทางเดินหรือประตู','Use available seats in the applicable class; no S-train seat reservation is needed. Keep bags out of aisles and doors.']
+ ],links:['dot','train','bag']},
+ train:{title:['🚄 IC / ICL / RE · รถไฟระหว่างเมืองและภูมิภาค','🚄 IC / ICL / RE · intercity and regional trains'],steps:[
+ ['ดูจอ Afgange เทียบเลขขบวน เวลาออก และปลายทาง แล้วไป Spor ที่แสดง ณ เวลานั้น อย่าใช้ชานชาลาที่จำได้จากขาเดิม','Check the Afgange board for train number, departure and destination; follow the current Spor, not a previous trip’s platform.'],
+ ['ถ้ามีตั๋วรถไฟเดิมสำหรับเที่ยวนี้ ให้เปิดตั๋วและใบจองที่นั่งก่อนขึ้น ไม่เปิด Check-in เพิ่ม ถ้ายังไม่มี ให้ซื้อตั๋วที่ใช้ได้สำหรับทุกคนก่อนขึ้น','If already ticketed for this departure, show the original ticket and reservation; do not check in again. Otherwise buy valid tickets for everyone before boarding.'],
+ ['เมื่อรถเข้าเทียบ ให้คนลงก่อน มองป้าย Vogn (ตู้โดยสาร), Plads (ที่นั่ง) และเลขชั้น เลือกประตูใกล้ตู้ที่จองไว้ ห้ามถือว่าใบจองที่นั่งอย่างเดียวเป็นตั๋วเดินทาง','Let passengers off first. Look for Vogn (coach), Plads (seat) and travel class; board near the reserved coach. A seat reservation alone is not a travel ticket.'],
+ ['เก็บสัมภาระในช่องเหนือ/ใต้/ระหว่างที่นั่งหรือบริเวณวางกระเป๋าที่อนุญาต ห้ามขวางทางเดิน DSB ระบุขนาดทั่วไป 100×60×30 ซม. ถ้าเกินให้เจ้าหน้าที่ประเมิน ไม่รับประกันว่าจะขึ้นได้','Use permitted racks or space above, below or between seats. Keep aisles clear. DSB lists 100×60×30 cm; oversized bags are subject to staff judgement, not guaranteed.'],
+ ['ก่อนถึงสถานีต่อรถ ให้เก็บของและตรวจจอขบวนถัดไป หากรถช้าจนเสี่ยงพลาดรถต่อ ให้ถามเจ้าหน้าที่เรื่องสิทธิของตั๋วเดิมก่อนซื้อเพิ่ม','Gather luggage before the transfer station and check the next train’s board. If delayed, ask staff about onward rights before buying again.'],
+ ['ตั๋ว Orange ผูกกับเที่ยวที่ระบุและไม่รวมรถบัส Metro หรือรถราง ส่วนตั๋ว Standard และตั๋วโซนมีเงื่อนไขต่างกัน ตรวจชนิดตั๋วจริงทุกครั้ง','Orange is departure-specific and excludes bus, Metro and light rail. Standard singles and zone tickets have different conditions; verify the actual ticket type.']
+ ],links:['train','seat','bag','orange','zone']},
+ harbour:{title:['⛴️ Harbour bus · Havnebus','⛴️ Harbour bus · Havnebus'],steps:[
+ ['ใช้ท่าเรือของรถโดยสาร Havnebus ตรวจสาย ป้ายท่าและทิศทางก่อนขึ้น มีทางลาดสำหรับขึ้นลง ไม่ใช่เรือทัวร์คลองหรือเรือข้ามประเทศ','Use the harbour-bus pier; check route, pier and direction. Board via the ramp. This is not a sightseeing canal tour or an international ferry.'],
+ ['ตั๋วขนส่งสาธารณะ DOT ใช้ได้ตามโซนและเวลาที่ครอบคลุม หากใช้แอปต้องมีสิทธิ์เดินทางก่อนขึ้น','DOT tickets are valid subject to their zones and validity. Ensure valid travel authority before boarding.']
+ ],links:['dot','single']}
+};
+function dkLinkRow(keys){return '<div class="dk-links">'+keys.map(k=>{let [label,url]=DK_LINKS[k];return '<a target="_blank" rel="noopener noreferrer" href="'+E(url)+'">'+E(label)+' ↗</a>'}).join('')+'</div>'}
+function dkSteps(steps){return '<ol class="dk-steps">'+steps.map(s=>'<li>'+b(...s)+'</li>').join('')+'</ol>'}
+function dkP(th,en){return '<p>'+b(th,en)+'</p>'}
+function dkMode(id){let o=DK_MODES[id];return dkSteps(o.steps)+dkLinkRow(o.links)}
+function dkFold(id,title,body){return '<details class="hub-fold dk-fold" id="'+id+'"><summary>'+b(...title)+'</summary><div class="hub-content">'+body+'</div></details>'}
+function dkFareSummary(){
+ let rows=(data?.transportRecovery?.routes||[]).filter(r=>Number.isFinite(r.rejsekortGroupDKK)&&Number.isFinite(r.singleGroupDKK));
+ if(!rows.length)return '';
+ let rk=rows.reduce((n,r)=>n+r.rejsekortGroupDKK,0),single=rows.reduce((n,r)=>n+r.singleGroupDKK,0),fmt=n=>n.toLocaleString('en-GB',{maximumFractionDigits:2});
+ let price=data?.passAuditR20?.cityPassPerAdult?.Large?.['72h'];let group=data?.passAuditR20?.travellers;
+ let pass=Number.isFinite(price)&&Number.isFinite(group)?price*group:null;
+ return '<div class="dk-fares"><h4>'+b('เที่ยวที่เทียบราคาได้จาก R20 (DKK รวมกลุ่ม)','Comparable R20 rides (DKK, group total)')+'</h4><table><thead><tr><th>'+b('วันที่','Date')+'</th><th>Rejsekort</th><th>'+b('รายเที่ยว','Single')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+E(r.date)+'</td><td>'+fmt(r.rejsekortGroupDKK)+'</td><td>'+fmt(r.singleGroupDKK)+'</td></tr>').join('')+'<tr class="dk-total"><th>'+b('รวม','Total')+'</th><td>'+fmt(rk)+'</td><td>'+fmt(single)+'</td></tr></tbody></table>'+dkP('ส่วนต่าง '+fmt(single-rk)+' DKK เฉพาะเที่ยวที่มีราคาทั้งสองแบบ ไม่ใช่ยอดทั้งทริป และยังไม่ใช่ราคาที่ชำระแล้ว','Difference: '+fmt(single-rk)+' DKK for comparable rides only, not the whole trip or an actual payment.')+(pass!==null?dkP('City Pass Large 72 ชั่วโมงตาม R20 = '+fmt(pass)+' DKK สำหรับกลุ่ม จึงแพงกว่ายอดเที่ยวที่นำมาเทียบ; ต้องตรวจช่วงเวลาเปิดใช้และโซน หากคิดจะเพิ่มเที่ยวอื่น','R20 City Pass Large 72h = '+fmt(pass)+' DKK for the group, above the compared rides. Check activation and zones if adding other rides.'):'')+dkP('City Pass Small ครอบคลุมโซน 1–4 เท่านั้น; ไม่ถือว่าครอบคลุม Hillerød หรือเมืองอื่นนอกโซน ราคาจริงให้ดู Rejseplanen/แอปก่อนซื้อ','City Pass Small covers zones 1–4 only; do not assume coverage for Hillerød or other places outside these zones. Recheck current prices in Rejseplanen/the ticket app.')+dkLinkRow(['city','planner'])+'</div>';
+}
+function dkGuide(){
+ const rk=dkSteps([
+ ['เปิดแอป Rejsekort (ไรเซอคอร์ท) สร้างโปรไฟล์และผูกวิธีชำระเงินที่หน้าเริ่มต้น ก่อนวันใช้งาน ลอง OTP ซิมไทยเมื่ออยู่เดนมาร์ก ยังไม่ยืนยันว่าหมายเลขไทยและบัตรของเราจะใช้ได้จริง','Install Rejsekort and create a profile, attach a payment method during setup, and try Thai-SIM OTP in Denmark. Thai number and actual card acceptance remain unconfirmed.'],
+ ['เปิดอินเทอร์เน็ตและสิทธิ์ตำแหน่งตามที่แอปขอ เก็บแบตเตอรี่ให้พอและไม่ปิดแอประหว่างเดินทาง','Keep mobile data and required location permissions enabled, sufficient battery, and the app running.'],
+ ['ก่อนขึ้นรถที่ป้ายหรือสถานี กดวงกลมสีฟ้าเพื่อเพิ่มผู้ใหญ่ที่เดินด้วยอีก 3 คน หากเดินทางด้วยกัน 4 คน ตรวจยอดจำนวนคนแล้วปัดขวา Check in รอให้แอปแสดงตั๋วที่ใช้ได้','Before boarding, tap the blue circle and add three adult companions when there are four together. Verify the count, swipe right to check in and wait for the valid ticket.'],
+ ['แสดง Show ticket ให้ผู้ตรวจสแกนจากแอปจริง ทุกคนต้องอยู่กับมือถือที่ถือตั๋ว หากแยกเที่ยวให้ซื้อตั๋ว/เช็กอินแยก','Show the live in-app ticket to inspectors. Companions must remain with the phone carrying the ticket; use separate tickets/check-ins if splitting up.'],
+ ['ระหว่างเปลี่ยนรถบัส รถไฟ Metro หรือรถราง อย่าเช็กอินซ้ำหรือเช็กเอาต์กลางทาง ปัดซ้าย Check out เมื่อเดินทางถึงปลายทางและลงรถเรียบร้อย ตรวจใบเสร็จเมื่อจบทริป','On transfers, do not check out or check in again. Swipe left to check out after alighting at your final destination; review the receipt.']
+ ])+dkLinkRow(['rk','transfers','payment','retired']);
+ const single=dkSteps([
+ ['เปิด Rejsebillet (ไรเซอบิเล็ต) หรือใช้ตู้ขายตั๋วที่สถานีรถไฟ/Metro เลือกต้นทาง ปลายทาง วันเวลา และจำนวนผู้ใหญ่ครบ ตรวจความถูกต้องก่อนจ่าย','Open Rejsebillet or a rail/Metro ticket machine. Enter origin, destination, time and all adults, then review before paying.'],
+ ['รอให้ตั๋วแสดงสถานะใช้ได้ก่อนขึ้นรถ ดูจำนวนโซนและเวลาหมดอายุบนใบตั๋วหรือเวลานับถอยหลังในแอป','Wait until the ticket is valid before boarding. Check zones and expiry on the ticket or in-app countdown.'],
+ ['ตั๋วโซนใน København ใช้ต่อรถบัส Metro S-tog และรถไฟตามโซน/เวลาที่กำหนด ไม่ต้องเช็กอิน–เช็กเอาต์ซ้ำ แต่ตั๋วรถท้องถิ่นใน Jutland/Funen บางประเภทใช้กับ DSB ไม่ได้','Copenhagen zone tickets allow transfers across covered modes within validity. No check-in/out is needed, but some local Jutland/Funen tickets do not cover DSB trains.'],
+ ['เก็บตั๋วจริงให้พร้อมตรวจ ไม่ใช้ภาพหน้าจอแทนตั๋วในแอป ถ้าตั๋วเดิมไม่ครอบคลุมหรือหมดอายุ ต้องซื้อใหม่ก่อนขึ้น','Keep the original ticket ready for inspection. Do not use a screenshot instead of an app ticket. If coverage or validity ends, buy a new ticket before boarding.']
+ ])+dkLinkRow(['rb','rbpay','single','zone','aarhus']);
+ const dsb=dkSteps([
+ ['ใช้ DSB Check-in แทน Rejsekort ได้เมื่อสมัครและจ่ายเงินสำเร็จ เพิ่มผู้ร่วมเดินทางให้ครบก่อนปัด Check in','DSB Check-in is an alternative if account and payment work. Add all companions before checking in.'],
+ ['ก่อนขึ้นให้เลือกประเภทพาหนะ เมื่อเปลี่ยนจากรถบัสเป็นรถไฟหรือ Metro ให้ทำ Transfer check ในแอปก่อนขึ้นประเภทใหม่ แล้ว Check out หลังลงรถสุดท้าย','Select the transport mode before boarding. When changing mode, register the transfer before boarding the new mode. Check out after the final ride.'],
+ ['ราคาปกติใกล้เคียง/เท่ากับ Rejsekort ตามประเภทผู้เดินทางที่ DSB ระบุ แต่เวลาและส่วนลดอาจต่างกัน ไม่ใช้สองแอปพร้อมกัน','DSB publishes equivalent fares for listed customer types, but timing/discounts may differ. Do not use both apps on the same journey.']
+ ])+dkLinkRow(['dsb','dsbrules']);
+ const basic=dkSteps([
+ ['ซื้อ Basiskort แบบไม่ระบุชื่อได้ที่จุดขายที่ร่วมรายการ เช่น DSB 7-Eleven หรือร้านที่ระบุในแผนที่ทางการ ค่าบัตร 80 DKK ไม่รวมเงินเติม','Buy an anonymous Basiskort at participating sales outlets such as DSB 7-Eleven; card price DKK 80, excluding top-up.'],
+ ['ก่อนซื้อ ให้ถามว่าใช้บัตรเดียวเพิ่มผู้ใหญ่ 3 คนได้หรือไม่ ต้องเติมเงินขั้นต่ำเท่าไรตามจำนวนคนและการเดินทางใน/ข้ามภูมิภาค ปกติยอดขั้นต่ำในภูมิภาคสำหรับผู้ใหญ่ 70 DKK/คน; ข้ามภูมิภาค 600 DKK/คน ต้องตั้งค่าก่อน','Ask for group top-up requirements and local/interregional settings. Published minimum balance is DKK 70 per adult for local travel and DKK 600 per adult for interregional travel; interregional use needs setup.'],
+ ['เครื่อง Checkpoint สีเหลือง: เลือกรูปคนสองคน เพิ่มผู้ร่วมเดินทางก่อนแตะบัตร ตรวจเสียง/ข้อความยืนยัน แตะเข้าเมื่อขึ้นและแตะออกทุกครั้งเมื่อลง แม้เปลี่ยนรถ แตะเข้าเที่ยวต่อภายใน 30 นาทีเพื่อให้ระบบเชื่อมเที่ยวตามกฎ','At a yellow Checkpoint, select the two-person icon, add companions before tapping and confirm success. Check out each time you alight, including transfers, and check in again within 30 minutes for eligible linkage.'],
+ ['ที่รถบัสเครื่องอยู่บนรถ ที่รถไฟ/Metro/รถรางตรวจหาเครื่องตามสถานีหรือชานชาลา ห้ามใช้บัตรเครดิตแตะเครื่องแทน Basiskort','Look for readers onboard buses and at railway/Metro/light-rail stations or platforms. An ordinary payment card is not a Basiskort.'],
+ ['หากแอปใช้ไม่ได้ แต่เดินทางในเมืองไม่กี่เที่ยว ตั๋วรายเที่ยวจากตู้มักสะดวกกว่า ไม่ต้องเสียค่าบัตรและเติมเงินหรือจัดการยอดคงเหลือ','If the apps fail and you have only a few local rides, machine single tickets are often simpler than buying and topping up a card.']
+ ])+dkLinkRow(['basicprice','basicbuy','basicsales','basic']);
+ return '<section id="dk-transport" class="dk-guide"><h3>'+b('เดินทางใน Denmark · ควรใช้ตั๋วอะไร','Denmark transport · which ticket?')+'</h3><div class="dk-recommend"><strong>'+b('แนะนำ: Rejsekort App หากสมัครและชำระเงินได้','Recommended: Rejsekort App if account and payment work')+'</strong>'+dkP('ใช้เฉพาะเที่ยวที่ยังไม่มีตั๋ว ซื้อ/เปิดตั๋วเดิมสำหรับรถไฟที่จองไว้แล้ว การมีตั๋วเดิมไม่จำเป็นต้องเช็กอินใหม่ ยังไม่ถือว่าสมัครแอปสำเร็จจนกว่าจะทดลองจริง','Use only for rides without an existing valid ticket. Keep previously booked rail tickets; do not check in again. App setup is unconfirmed until tested.')+dkP('แผนสำรอง: Rejsebillet หรือตู้ขายตั๋ว; ใช้ DSB Check-in แทนได้หากสมัครสำเร็จ อย่ารีบซื้อ City Pass หรือ Basiskort ก่อนเทียบเที่ยวจริง','Backup: Rejsebillet or ticket machines; DSB Check-in is another option if setup works. Do not buy City Pass or Basiskort before comparing the real rides.')+'</div>'+dkFareSummary()+'<h4>'+b('ซื้อตั๋วและเช็กอินอย่างไร','How to buy and check in')+'</h4>'+dkFold('dk-rk',['Rejsekort App · สำหรับ 4 คน','Rejsekort App · travelling as four'],rk)+dkFold('dk-single',['Rejsebillet และตั๋วรายเที่ยว','Rejsebillet and single tickets'],single)+dkFold('dk-dsb',['DSB Check-in','DSB Check-in'],dsb)+dkFold('dk-basic',['Basiskort · บัตรจริงสำรอง','Basiskort · physical backup'],basic)+'<h4>'+b('วิธีขึ้นรถแต่ละประเภท','Boarding by transport type')+'</h4>'+Object.keys(DK_MODES).map(k=>dkFold('dk-mode-'+k,DK_MODES[k].title,dkMode(k))).join('')+dkFold('dk-signs',['ศัพท์บนป้ายและตู้ขายตั๋ว','Signs and ticket-machine vocabulary'],'<dl class="dk-vocab">'+[['Afgange','อัฟกังเออ','เที่ยวออก / Departures'],['Ankomster','อังคำสเตอ','เที่ยวถึง / Arrivals'],['Spor','สปอร์','ชานชาลา / Track'],['Vogn','วอว์น','ตู้โดยสาร / Coach'],['Plads','พลัส','หมายเลขที่นั่ง / Seat'],['Forsinket','ฟอร์ซิงเค็ด','ล่าช้า / Delayed'],['Aflyst','อัฟลึสต์','ยกเลิก / Cancelled'],['Billet','บิเล็ต','ตั๋ว / Ticket'],['Udgang','อูดกัง','ทางออก / Exit'],['Stoppested','สต็อปเปอสเตด','ป้ายรถ / Stop']].map(([word,pron,desc])=>'<dt>'+E(word)+' <span class="th">('+E(pron)+')</span></dt><dd>'+E(desc)+'</dd>').join('')+'</dl>'+dkLinkRow(['planner','dot']))+'<small class="dk-verified">'+b('ข้อมูลวิธีใช้จากผู้ให้บริการ ตรวจ 21 ธ.ค. 2026 · เวลา/ราคาเที่ยวจริงต้องตรวจอีกครั้ง','Operator guidance checked 21 Dec 2026 · live fares and departures must be rechecked')+'</small></section>';
+}
+function dkDayModes(root,k){
+ // Never create a new route: infer mode only from actual locally imported event content.
+ const dkDays=new Set(['d22','d23','d24','d25','d26','d27','d28','d29','d30','d31','d01','d02','d06','d07','d08']);if(!dkDays.has(k))return;
+ let count=0;
+ for(const a of root.querySelectorAll('.timeline-event')){
+  const text=[...a.querySelectorAll(':scope > h3,:scope > p,:scope > .route-breakdown')].map(p=>p.textContent).join(' ');
+  const modes=[];
+  if(/\b(?:ICL?\s*\d+|ECE\s*\d+|RE\s*\d+|Kystbanen|InterCity)\b/i.test(text))modes.push('train');
+  if(/\bS[- ]?(?:tog|train)\b/i.test(text))modes.push('strain');
+  if(/\bM[1-4]\b|\bMetro\b/i.test(text))modes.push('metro');
+  if(/\bBus\s*\d|รถบัส(?:สาย|\s*\d)|\b(?:5C|6A|3A)\b/i.test(text))modes.push(k==='d26'||k==='d27'?'aarhus':'bus');
+  if(/\b(?:Letbanen|Letbane)\b/i.test(text)&&!modes.includes('aarhus'))modes.push('aarhus');
+  if(/\bHavnebus\b|harbour bus/i.test(text))modes.push('harbour');
+  if(!modes.length)continue;
+  // A short, directly relevant action stays on each card; the full guide is kept in Tickets.
+  count++;
+  const div=document.createElement('div');div.className='dk-card-help';
+  div.innerHTML='<strong>'+b('วิธีขึ้นรถในช่วงนี้','How to board this leg')+'</strong>'+modes.map(id=>'<div class="dk-mode-row"><span>'+b(...DK_MODES[id].title)+'</span><button class="hub-inline-link" data-result="checklist" data-target="dk-mode-'+id+'">'+b('ขั้นตอนขึ้นรถ','Boarding steps')+' ›</button></div>').join('')+(modes.includes('train')?dkP('เปิดตั๋วเดิมหากซื้อไว้แล้ว ดูเลขขบวน ชานชาลา ตู้และที่นั่งก่อนขึ้น ถ้ายังไม่มีตั๋วให้ซื้อก่อนขึ้น','Show the existing ticket if already purchased. Check train, track, coach and seat; otherwise buy before boarding.'):dkP('เทียบสายและปลายทางกับผลค้นหา แล้วตรวจตั๋วหรือเช็กอินก่อนขึ้นตามวิธีที่เลือก','Match line and destination, then confirm ticket/check-in before boarding.'))+'<button class="hub-inline-link" data-result="checklist" data-target="dk-transport">'+b('เลือกวิธีจ่ายค่าโดยสาร','Choose how to pay')+' ›</button>';
+  const pos=a.querySelector(':scope > .action-panel,:scope > .story,:scope > .event-footer');if(pos)pos.before(div);else a.append(div);
+ }
+ if(count){const q=document.createElement('div');q.className='dk-day-link';q.innerHTML='<button class="topic-button" data-result="checklist" data-target="dk-transport">'+b('🎫 คู่มือเดินทาง Denmark: ตั๋วและวิธีขึ้นรถ','🎫 Denmark boarding & ticket guide')+'<span class="chevron" aria-hidden="true">›</span></button>';root.querySelector('#'+k+' > h2')?.after(q)}
 }
 
 start();

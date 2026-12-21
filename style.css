@@ -347,3 +347,17 @@ body[data-page=daily] .event-links button,body[data-page=daily] .event-links a{f
 .family-bottom-days{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:14px 0 24px}
 .family-bottom-days button{min-height:48px;font-size:15px;font-weight:650;padding:7px 10px}
 @media(max-width:430px){.app-header .brand strong{font-size:17px}.app-header .brand small{font-size:9px}.app-header .logo{width:34px;height:34px}.language button{padding:4px 9px}.family-date-row{grid-template-columns:65px minmax(0,1fr) 14px;gap:7px;padding:11px 10px}.family-date{font-size:18px}.family-dest{font-size:16px}.family-heading-place{font-size:19px}.family-bottom-days button{font-size:14px;padding:7px 8px}}
+
+/* Route-specific instructions, with readable steps and large touch targets. */
+.way-main{margin:1rem 0;padding:1rem;border:1px solid #c8d6e5;border-radius:12px;background:#f4f8fc}
+.way-main strong{display:block;color:#254d76;font-size:1.04em;margin-bottom:.35rem}
+.way-main p{margin:.45rem 0}
+.way-specific>summary{background:#e4eefb;color:#254d76;font-weight:750}
+.way-steps{margin:.7rem 0 1rem;padding-left:1.7rem}
+.way-steps li{padding:.65rem 0 .9rem .25rem;border-bottom:1px solid #e0e6ec;line-height:1.7}
+.way-steps li::marker{font-weight:800;color:#254d76}
+.way-steps li:last-child{border:0}
+.way-link{display:block;min-height:44px;padding:.65rem .65rem;margin:.4rem 0 .15rem;background:#eef4fc;border:1px solid #c5d6eb;border-radius:9px;line-height:1.4;overflow-wrap:anywhere;font-weight:600;color:#244f7b;text-decoration:none}
+.way-caution{border-left:4px solid #b07025;background:#fff6e7;padding:.35rem .75rem;border-radius:6px;margin-bottom:1rem}
+.way-sources{margin-top:.7rem;border-top:1px solid #d5dee9;padding-top:.6rem}
+.way-sources>summary{cursor:pointer;font-size:.94em;color:#52667c}

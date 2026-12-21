@@ -1038,7 +1038,7 @@ const DK_LINKS={
 const DK_MODES={
  bus:{title:['🚌 รถบัส (Bus)','🚌 Bus'],steps:[
  ['ที่ป้าย ให้ดูชื่อป้าย เลขสาย และปลายทางบนจอหน้า/ข้างรถ เทียบกับ Rejseplanen ให้ตรงทั้งสามอย่าง รถเลขเดียวกันไปได้สองทิศทาง','At the stop, match the stop, route number and destination display to Rejseplanen; one route may run in both directions.'],
- ['เตรียมตั๋วที่ใช้ได้สำหรับทุกคนหรือเช็กอินในแอปก่อนขึ้น ยืนให้คนขับเห็น ใช้ประตูที่อนุญาตตามป้ายบนรถ หากไม่แน่ใจให้ถามคนขับที่ประตูหน้า อย่ากดเช็กอินซ้ำถ้าใช้งานตั๋วใบเดิมอยู่','Have valid tickets for everyone or app check-in before boarding. Stand where the driver can see you. Follow door signage; ask the driver at the front if unsure. Do not check in again on a valid pre-purchased ticket.'],
+ ['เตรียมตั๋วที่ใช้ได้สำหรับทุกคนหรือเช็กอินในแอปก่อนขึ้น ยืนให้คนขับเห็นและยกมือส่งสัญญาณเมื่อต้องการขึ้น ใช้ประตูที่อนุญาตตามป้ายบนรถ หากไม่แน่ใจให้ถามคนขับที่ประตูหน้า อย่ากดเช็กอินซ้ำถ้าใช้งานตั๋วใบเดิมอยู่','Have valid tickets for everyone or app check-in before boarding. Stand where the driver can see you and signal with a raised hand if you want to board. Follow door signage; ask the driver at the front if unsure. Do not check in again on a valid pre-purchased ticket.'],
  ['ขึ้นแล้วให้นั่งหรือจับราว ดูชื่อป้ายถัดไปบนจอ และกดปุ่ม STOP ก่อนถึงป้ายลงหนึ่งป้าย เมื่อรถหยุดให้ลงตามทางออกที่กำหนด','Sit or hold a rail, follow the next-stop display and press STOP ahead of your destination. Exit at the designated doors when stopped.'],
  ['หากต่อรถ ใช้กฎของตั๋วชนิดที่เลือกไว้ด้านบน ไม่ซื้อใหม่โดยอัตโนมัติ แต่ต้องเช็กโซน เวลา และสิทธิ์เปลี่ยนรถก่อน','When transferring, follow your ticket method’s rules. Do not automatically buy twice; check zones, validity and transfer rights.']
  ],links:['dot','single']},
@@ -1119,6 +1119,131 @@ function dkGuide(){
 function familyFold(th,en,body,cls='family-context'){
  const d=document.createElement('details');d.className=cls;d.innerHTML='<summary>'+b(th,en)+'</summary><div class="family-fold-body">'+body+'</div>';return d;
 }
+// Public navigation notes: only public places, operator maps and boarding instructions.
+// Timetables, reservations and the original private R20 remain unchanged.
+const WAY_SOURCES={
+ planner:['Rejseplanen · ตรวจเที่ยวจริงและแผนที่ป้าย','Rejseplanen · live departures and stop maps','https://www.rejseplanen.dk/'],
+ museum:['Den Gamle By · วิธีเดินทางและทางเข้า','Den Gamle By · directions and entrance','https://www.dengamleby.dk/en/plan-your-visit/directions-and-parking/'],
+ park:['Midttrafik · ผังป้าย Park Allé','Midttrafik · Park Allé stop map','https://www.midttrafik.dk/media/3yro4pep/park-all%C3%A9_stoppesteder_2025-26_tus.pdf'],
+ line3:['Midttrafik · ผังป้ายสาย 3A','Midttrafik · route 3A stop list','https://www.midttrafik.dk/media/1msfyahw/stoppestedsliste_aarhus_2025-26_3a.pdf'],
+ holiday:['Midttrafik · ตารางวันหยุด Aarhus','Midttrafik · Aarhus holiday service','https://www.midttrafik.dk/media/5tecfhrg/aarhus_sc3a6rlige-kc3b8rselsdage_2026-27.pdf'],
+ board:['Midttrafik · วิธีขึ้นรถและขอลง','Midttrafik · boarding and requesting a stop','https://www.midttrafik.dk/media/zdlhmxaj/14885_midttrafik_nyibussen_guide_a4_r6.pdf'],
+ palace:['Frederiksborg · วิธีเดินทาง','Frederiksborg · public transport','https://frederiksborg.dk/en/visit'],
+ m1:['Metro · แผนที่ M1','Metro · M1 line','https://m.dk/en/routes-and-timetables/vanloese-vestamager/'],
+ m2:['Metro · แผนที่ M2','Metro · M2 line','https://m.dk/en/routes-and-timetables/vanloese-koebenhavns-lufthavn/'],
+ m3:['Metro · แผนที่ M3','Metro · M3 line','https://m.dk/en/routes-and-timetables/cityring/'],
+ stog:['DSB · ตารางและสถานี S-tog','DSB · S-train timetable and stations','https://www.dsb.dk/globalassets/pdf/koereplaner/s-tog/s26/s-tog-s26.pdf'],
+ bus5:['Rejseplanen · ตัวอย่างลำดับป้าย 5C (ไม่ใช่รอบจอง)','Rejseplanen · example 5C stop sequence (not a booked departure)','https://www.rejseplan.dk/bin/stboard.exe/mn?L=vs_rp4.vs_dsb&boardType=arr&cmsType=1&input=000050460&maxJourneys=&ml=m&productsFilter=1111111111111111&protocol=https%3A&selectDate=today&start=yes&time=now'],
+ bus6:['Rejseplanen · ตัวอย่างเส้นทาง 6A','Rejseplanen · example 6A service','https://www.rejseplan.dk/bin/stboard.exe/mn?L=vs_rp4.vs_dsb&boardType=dep&cmsType=1&currentSqResultsContentType=STATIONBOARD&input=Bispebjerg+Torv+%28Tagensvej%29%23361&ml=m&productsFilter=1111111111111111&selectDate=today&start=yes&time=now']
+};
+function wayLink(th,en,url){return '<a class="way-link" href="'+E(url)+'" target="_blank" rel="noopener noreferrer">'+b(th,en)+' ↗</a>'}
+function wayWalk(from,to,th='🗺 เปิดแผนที่ทางเดิน',en='🗺 Walking directions'){return wayLink(th,en,'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from)+'&destination='+encodeURIComponent(to)+'&travelmode=walking')}
+function wayStep(th,en,links=''){return '<li><div>'+b(th,en)+'</div>'+links+'</li>'}
+function wayRefs(keys){return '<details class="way-sources"><summary>'+b('แหล่งข้อมูลและผังเส้นทาง','Official sources and route maps')+'</summary>'+keys.map(k=>wayLink(...WAY_SOURCES[k])).join('')+'</details>'}
+const WAY_CITY=' København, Denmark',WAY_AAR=' Aarhus, Denmark',WAY_HILL=' Hillerød, Denmark';
+const wayC=s=>s+','+WAY_CITY,wayA=s=>s+','+WAY_AAR,wayH=s=>s+','+WAY_HILL;
+function wayBusWait(aarhus=false){
+ return wayStep('เมื่อรถมา ให้ดูเลขสายและชื่อปลายทางบนจอหน้ารถ เทียบกับเที่ยวที่เลือกใน Rejseplanen ให้ตรงทั้งสองอย่าง ยืนรอบนทางเท้าในตำแหน่งที่คนขับเห็น ยกมือส่งสัญญาณให้คนขับทราบว่าต้องการขึ้นรถ อย่าก้าวลงถนน รอให้รถหยุดสนิทและผู้โดยสารลงก่อน','When the bus approaches, match both the route number and destination display to the selected Rejseplanen trip. Stand visibly on the pavement and raise a hand to signal. Do not step into the road. Wait until it stops and passengers have alighted.')
+ +wayStep(aarhus?'เตรียมตั๋วให้ครบก่อนขึ้น รถบัสเมืองสีเหลืองขึ้นได้ทุกประตู และซื้อเงินสดบนรถไม่ได้ หากไม่แน่ใจให้ถามคนขับ “Does this bus stop at Den Gamle By?”':'เตรียมตั๋วที่ใช้ได้หรือเช็กอินให้ครบก่อนขึ้น ใช้ประตูตามป้ายบนรถ หากไม่แน่ใจ ให้ถามคนขับที่ประตูหน้าและบอกชื่อป้ายที่ต้องการลง',aarhus?'Have valid tickets before boarding. Yellow city buses allow all doors; cash tickets are not sold onboard. If unsure, ask “Does this bus stop at Den Gamle By?”':'Have valid tickets or completed check-in before boarding. Follow door signage. If unsure, ask the driver at the front and show your destination stop.')
+}
+function wayStop(stop,extraTH='',extraEN=''){
+ return wayStep('ดูจอป้ายถัดไปบนรถ เมื่อใกล้ถึง '+stop+' ให้กด STOP หนึ่งครั้งก่อนถึงป้าย เมื่อรถหยุดจึงลง'+extraTH,'Watch the next-stop display. Press STOP once before '+stop+' and get off when the bus stops'+extraEN)
+}
+function wayMetro(line,at,next,off){
+ return wayStep('ที่ '+at+' มองหาป้าย M และเดินไปชานชาลาสาย '+line+' เลือกฝั่งที่สถานีถัดไปคือ '+next+' โดยดูผังบนชานชาลาหรือใน Rejseplanen ให้ตรงกัน มีตั๋วก่อนขึ้น รอให้คนลงก่อน แล้วขึ้นรถและลงที่ '+off+' ไม่ต้องกด STOP','At '+at+', follow M signs to '+line+'. Choose the platform whose next stop is '+next+' (check the platform map or Rejseplanen). Have a valid ticket before boarding, let passengers off first, and alight at '+off+'. No STOP button needed.')
+}
+function wayRail(line,from,off,dir,dirEn){
+ return wayStep('ที่ '+from+' มองหาจอ Afgange (เที่ยวออก) หา '+line+' แล้วดูหมายเลขชานชาลา '+dir+' ก่อนขึ้นตรวจว่าจอรถและรายชื่อสถานีมี '+off+' รอให้ผู้โดยสารลงก่อน กดปุ่มเปิดประตูหากจำเป็น แล้วลงเมื่อถึงสถานีโดยไม่ต้องกด STOP','At '+from+', look for Afgange (departures), find '+line+' and its platform. '+dirEn+' Check that '+off+' is on the stopping list. Let passengers alight, press the door button if needed, and alight at your station without a STOP button.')
+}
+function wayRoute(id){
+ let steps='',refs=['planner'],title=['🧭 เดินตามนี้: จากต้นทางถึงปลายทาง','🧭 Follow these steps: start to destination'],note='';
+ switch(id){
+ case 'd22-e-a400282a2a70':
+  steps=wayStep('เมื่อเข้าสถานี Hamburg Hbf ให้ดูจอ Abfahrt (เที่ยวออก) หา ECE 396 โดยเทียบกับตั๋ว ไม่ดูชื่อเมืองอย่างเดียว เพราะอาจเป็นปลายทางสุดสาย ตรวจ Gleis (ชานชาลา) จากจอจริง แล้วเดินตามป้ายหมายเลขนั้น','At Hamburg Hbf, find ECE 396 on the Abfahrt (departures) board; compare with your ticket rather than guessing its final destination. Check Gleis (platform) live and follow the numbered sign.')+wayStep('ที่ชานชาลาให้เทียบหมายเลขขบวนและตู้โดยสารกับตั๋ว มองหาจอแสดงลำดับตู้หากมี รอให้รถหยุดและคนลงก่อนขึ้น เก็บตั๋วและเอกสารเดินทางไว้พร้อมให้เจ้าหน้าที่ตรวจ','At the platform, match the train and coach number with the ticket; use the carriage-position display if present. Let passengers alight first and keep travel documents and tickets ready.');break;
+ case 'd22-e-5c0db079c100':
+  steps=wayStep('ก่อนถึง Odense เตรียมสัมภาระให้พร้อม เมื่อรถหยุด ให้ลงแล้วมองหาจอ Afgange ดูขบวน IC 834 และเลข Spor (ชานชาลา) สำหรับรถขบวนต่อไป เลขชานชาลาตามตั๋วอยู่ในกำหนดการด้านบน แต่ต้องเทียบกับจอจริง','Before Odense, prepare your bags. Once off the train, look for Afgange and find IC 834 with its Spor (platform). The scheduled platforms are shown in the itinerary above; match them to the live display.')+wayStep('เดินตามป้ายชานชาลา ใช้ทางเชื่อม บันได หรือลิฟต์ตามป้ายของสถานี ห้ามข้ามรางเอง เมื่อถึงชานชาลาให้ดูจอขบวนและตู้โดยสารตามตั๋ว หากรถแรกช้าให้สอบถามเจ้าหน้าที่ก่อนลง','Follow station signs via the designated passage, stairs or lifts; never cross the tracks. At the next platform, match train and coach. If the first train is delayed, ask staff before alighting.');break;
+ case 'd22-e-439539d9dd0e':
+  steps=wayRail('IC 834','Odense St.','Slagelse','ตรวจเลขขบวนจากตั๋วและจอจริง แล้วหาตู้และที่นั่งตามที่ระบุในกำหนดการ','Match the ticket and display, and find the assigned coach and seats shown above.');break;
+ case 'd26-e-cdcdd5dac216':
+  steps=wayRail('IC 121','Slagelse St.','Aarhus H','ตรวจขบวนและตู้ตามตั๋ว ไม่ใช้ชานชาลาจากเที่ยวก่อนโดยอัตโนมัติ','Match train and coach to your ticket; do not assume the platform used on the previous trip.');break;
+ case 'd27-e-ac3d4406e316':
+  steps=wayRail('IC 456','Aarhus H','Odense St.','ตรวจขบวนและตู้ตามตั๋ว เตรียมตัวเปลี่ยนรถตามเวลาในกำหนดการ','Check train and coach against the ticket; prepare for the connection as scheduled.');break;
+ case 'd27-e-01c4870cf60c':
+  steps=wayStep('ลงรถที่ Odense แล้วมองหาจอ Afgange หา IC 156 ไป København H แล้วเดินตามป้าย Spor ของเที่ยวจริง ใช้ทางเชื่อมหรือลิฟต์ตามป้ายและอยู่ด้วยกัน ไม่วิ่งข้ามราง','At Odense, look for Afgange, find IC 156 towards København H, and follow the live Spor sign via designated passages or lifts. Stay together and never cross the tracks.')+wayRail('IC 156','Odense St.','København H','เทียบเลขขบวนและตู้ตามตั๋ว ถ้าต่อรถไม่ทันให้ถามเจ้าหน้าที่ก่อนซื้อใหม่','Check train and coach against the ticket. If the connection is missed, ask staff before buying again.');break;
+ case 'd31-e-17ca70a3ac74':
+  steps=wayRail('IC 839','København H','Slagelse','เทียบเลขขบวนกับตั๋ว เตรียมตู้และที่นั่งตามกำหนดการ','Match the train number to the ticket and find the assigned coach and seats.');break;
+ case 'd01-e-d66738c00df6':
+  steps=wayRail('IC 834','Slagelse St.','København H','ตรวจจอจริง หาตู้และที่นั่งตามตั๋วและจัดสัมภาระให้อยู่ในจุดที่อนุญาต','Check the live display, find the assigned coach and seats and stow luggage in permitted areas.');break;
+ case 'd06-e-7683c21c27c1':
+  steps=wayRail('Kystbanen','Helsingør St.','København H','ตรวจชื่อ København H ในรายชื่อสถานี เทียบกับตั๋วหรือเที่ยวจริงก่อนขึ้น','Verify København H in the stop list and check the valid ticket or actual service before boarding.');break;
+ case 'd26-e-1cde8703c95a':
+  title=['🚌 แผนสำรอง: ขึ้นรถบัส 3A ไป Den Gamle By','🚌 Backup: bus 3A to Den Gamle By'];
+  steps=wayStep('จากโถงสถานี Aarhus H ออกมาที่ลานหน้าสถานี Banegårdspladsen แล้วมองหาถนน Park Allé เปิดผังป้ายและหาเครื่องหมาย 3A ฝั่ง Tilst ไม่ใช่ฝั่ง Aarhus Ø ยังไม่ได้ยืนยันจุดยืนป้ายจริงในวันเดินทาง ให้เทียบผังกับ Rejseplanen ก่อนข้ามถนน','Leave Aarhus H towards the station square (Banegårdspladsen). Locate Park Allé and use the stop map to find 3A towards Tilst, not the Aarhus Ø side. The exact boarding position on the travel date is not verified; match the map with Rejseplanen before crossing.',wayWalk(wayA('Aarhus H'),wayA('Park Allé/Banegårdspladsen'),'🗺 จากสถานีไปบริเวณป้าย','🗺 Station to stop area')+wayLink(...WAY_SOURCES.park))
+  +wayStep('ใน Rejseplanen ค้นจาก Park Allé/Banegårdspladsen ไป Den Gamle By แล้วตั้งวันที่และเวลาจริง ผังสาย 3A ปี 2025–26 แสดงทิศทาง Tilst ผ่าน Mølleparken แล้วถึงป้าย Den Gamle By ให้ดูว่าป้ายนี้อยู่ในรายชื่อสถานีของเที่ยวจริงก่อนขึ้น ไม่ใช่ลงป้าย Ringgaden/Viborgvej โดยเดาจากชื่อถนน','Search Park Allé/Banegårdspladsen to Den Gamle By for the actual date/time. The 2025–26 route map shows the Tilst direction via Mølleparken to Den Gamle By. Confirm the stop in the actual trip list before boarding; do not guess from the street name Ringgaden/Viborgvej.',wayLink(...WAY_SOURCES.planner))
+  +wayBusWait(true)+wayStop('Den Gamle By',' เดินต่อไปยังทางเข้าที่มุมถนน Silkeborgvej กับ Viborgvej','; walk to the entrance at the Silkeborgvej/Viborgvej corner')+wayStep('ถ้าไม่เห็นทางเข้า ให้ใช้ที่อยู่ Viborgvej 2 เป็นจุดหมายในแผนที่','If the entrance is unclear, use Viborgvej 2 as the map destination.',wayWalk(wayA('Den Gamle By bus stop'),wayA('Den Gamle By, Viborgvej 2')));
+  refs=['museum','park','line3','holiday','board','planner'];
+  note=dkP('26 ธันวาคมใช้ตารางวันหยุด รอบรถ 09:39–09:51 จากบันทึกเดิมยังไม่ได้ยืนยัน แผนหลักยังเป็นเดิน 20–25 นาที ไม่ต้องซื้อตั๋วบัสล่วงหน้า','26 December uses the holiday schedule. The previously recorded 09:39–09:51 bus is unverified. The main plan stays a 20–25 minute walk; no need to pre-buy a bus ticket.');
+  break;
+ case 'd28-e-ea6d7fde6a44':
+ case 'd02-e-634997b43e38':{
+  const garden=id.startsWith('d28'),off=garden?'Nørreport St. (Nørre Voldgade)':'Hovedbanegården, Tivoli (Bernstorffsgade)';
+  steps=wayStep('ออกจาก Danhostel Copenhagen City ไปหาป้าย Otto Mønsteds Plads (Rysensteensgade) เปิดทางเดินตั้งแต่ประตูโรงแรม เมื่อถึงบริเวณป้าย ให้เลือกฝั่งที่สาย 5C มีป้ายถัดไป Polititorvet ไม่ใช่ฝั่งไปสนามบิน','Leave Danhostel Copenhagen City for Otto Mønsteds Plads (Rysensteensgade). Open the walking map at the hotel door. Choose the 5C stop whose next stop is Polititorvet, not the airport-bound direction.',wayWalk(wayC('Danhostel Copenhagen City'),wayC('Otto Mønsteds Plads (Rysensteensgade)'), '🗺 โรงแรม → ป้ายขึ้นรถ','🗺 Hotel → bus stop'))
+  +wayStep('เปิดเที่ยว 5C ใน Rejseplanen ตรวจว่ารายชื่อป้ายมี '+off+' และให้เทียบชื่อปลายทางบนจอหน้ารถกับเที่ยวจริง เนื่องจากรถบางเที่ยวสิ้นสุดต่างกัน','Open the 5C trip in Rejseplanen, confirm '+off+' is in the list, and match the vehicle destination to that trip; terminal names can vary.',wayLink(...WAY_SOURCES.planner))
+  +wayBusWait()+wayStop(off)+wayStep(garden?'จากป้ายที่ลงให้เปิดทางเดินไปสวน Kongens Have ตรวจชื่อทางเข้าและข้ามถนนตามทางม้าลาย':'จากป้ายที่ลงให้เดินไปจุดฝากกระเป๋าตามที่อยู่ในกำหนดการ ไม่เข้าอาคารสถานีโดยอัตโนมัติ',garden?'Open the walking route from the stop to Kongens Have; check entrances and use crossings.':'Walk to the luggage storage address in the itinerary; do not automatically enter the station.',wayWalk(wayC(off),wayC(garden?'Kongens Have':'Colbjørnsensgade 5–11')));
+  refs=['bus5','planner'];break;}
+ case 'd29-e-a1275fe58e04':
+  steps=wayStep('ออกจาก Danhostel ไป København H เปิดแผนที่ทางเดิน เมื่อถึงสถานีให้มองหาป้าย S สีแดง','Walk from Danhostel to København H and look for the red S-train symbol.',wayWalk(wayC('Danhostel Copenhagen City'),wayC('København H')))
+  +wayRail('S-tog A','København H','Hillerød','มองหาทิศทาง Hillerød ไม่ใช่ Hundige','Look for Hillerød, not Hundige.')
+  +wayStep('เมื่อถึง Hillerød St. เดินออกไปบริเวณสถานีรถบัส แล้วเปิดเที่ยว 301 ไป Frederiksborg Slot ใน Rejseplanen เพื่อดูตำแหน่งป้ายและปลายทางบนจอจริง ยังไม่ยืนยันช่องจอดในวันเดินทาง','At Hillerød, walk to the bus station and open the 301 trip to Frederiksborg Slot in Rejseplanen to verify bay and destination. The travel-day bay is unconfirmed.',wayLink(...WAY_SOURCES.planner))
+  +wayBusWait()+wayStop('Frederiksborg Slot (Slangerupgade)')+wayStep('เดินจากป้ายไปปราสาทตามป้ายทางเข้า','Follow pedestrian signs to the castle.',wayWalk(wayH('Frederiksborg Slot (Slangerupgade)'),wayH('Frederiksborg Slot 10')));
+  refs=['palace','stog','planner'];break;
+ case 'd29-e-a0484493b3bb':
+  steps=wayStep('ออกจากปราสาทไปป้าย Frederiksborg Slot (Slangerupgade) เลือกสาย 302 ที่มี Hillerød St. อยู่ในรายชื่อป้ายถัดไป ตรวจฝั่งถนนและปลายทางจากเที่ยวจริง','Walk from the castle to Frederiksborg Slot (Slangerupgade). Select 302 whose subsequent stops include Hillerød St.; confirm the street side and destination for the actual trip.',wayWalk(wayH('Frederiksborg Slot 10'),wayH('Frederiksborg Slot (Slangerupgade)')))
+  +wayBusWait()+wayStop('Hillerød St.')+wayRail('S-tog A','Hillerød','Sorgenfri','ทิศทางปกติคือ Hundige ตรวจว่าจอด Sorgenfri','Normal direction is Hundige; verify the Sorgenfri stop.')
+  +wayStep('เมื่อถึง Sorgenfri St. ให้เปิดทางเดินไป Classic Car House','At Sorgenfri St., open the walking route to Classic Car House.',wayWalk('Sorgenfri St., Lyngby, Denmark','Classic Car House, Lyngby, Denmark'));refs=['palace','stog','planner'];break;
+ case 'd28-e-0036df689bbe':
+  steps=wayStep('จาก Frederiks Kirke เดินไปทางเข้าสถานี Marmorkirken โดยมองหาป้าย M','Walk from Frederiks Kirke to Marmorkirken Metro, looking for the M sign.',wayWalk(wayC('Frederiks Kirke'),wayC('Marmorkirken Metro')))
+  +wayMetro('M3','Marmorkirken','Kongens Nytorv','Kongens Nytorv')+wayStep('ที่ Kongens Nytorv อย่าออกไปบนถนน ให้เดินตามป้ายเปลี่ยนสาย M2 และตรวจว่าปลายทางคือ Københavns Lufthavn','At Kongens Nytorv, remain inside the station and follow M2 transfer signs. Confirm the destination Københavns Lufthavn.')
+  +wayMetro('M2','Kongens Nytorv','Christianshavn','Christianshavn')+wayStep('ออกจากสถานีไป Sankt Annæ Gade 29 ตามแผนที่ทางเดิน','Exit towards Sankt Annæ Gade 29 using the walking map.',wayWalk(wayC('Christianshavn Metro'),wayC('Sankt Annæ Gade 29')));refs=['m3','m2','planner'];break;
+ case 'd28-e-745add7e8ae3':
+  steps=wayStep('จากบริเวณโบสถ์ Vor Frelsers Kirke เดินกลับทางเข้าสถานี Christianshavn','From Vor Frelsers Kirke, walk back to Christianshavn Metro.',wayWalk(wayC('Vor Frelsers Kirke'),wayC('Christianshavn Metro')))
+  +wayMetro('M1','Christianshavn','Kongens Nytorv','Kongens Nytorv')+wayStep('ดูป้ายปลายทาง Vanløse ก่อนขึ้น เมื่อถึง Kongens Nytorv ให้ตามป้ายทางออกไปจัตุรัส','Check for Vanløse before boarding. At Kongens Nytorv, follow exit signs to the square.');refs=['m1','planner'];break;
+ case 'd30-e-e92ce16886cc':
+  steps=wayStep('เดินไปสถานี Gammel Strand ตามระยะในกำหนดการ มองหาป้ายทางเข้า Metro M','Walk to Gammel Strand as planned; look for the M station entrance.',wayLink('🗺 เปิดตำแหน่งสถานี','🗺 Open station location','https://www.google.com/maps/search/?api=1&query=Gammel+Strand+Metro+Copenhagen'))
+  +wayMetro('M3','Gammel Strand','Kongens Nytorv','Marmorkirken')+wayStep('จาก Marmorkirken เปิดแผนที่เดินไป Kastellet อย่าเผลอเดินไปทางออกผิดฝั่งโดยไม่ดูแผนที่','From Marmorkirken, use walking directions to Kastellet; check the exit on the map.',wayWalk(wayC('Marmorkirken Metro'),wayC('Kastellet')));refs=['m3','planner'];break;
+ case 'd30-e-676d35028615':
+  steps=wayStep('จากรูปปั้น Den Lille Havfrue ให้เปิดแผนที่เดินไปอาคารสถานี Østerport แล้วมองหาป้าย S สีแดง ไม่ใช่ชานชาลา Metro','Walk from Den Lille Havfrue to Østerport station building; locate the red S-train sign, not Metro.',wayWalk(wayC('Den Lille Havfrue'),wayC('Østerport Station')))
+  +wayRail('S-tog B','Østerport','Emdrup','ทิศทาง Farum ตรวจว่าจอด Emdrup','Direction Farum; verify Emdrup is served.')
+  +wayStep('ออกจาก Emdrup St. แล้วเดินไป Grundtvigs Kirke ตามแผนที่','Exit Emdrup St. and walk to Grundtvigs Kirke.',wayWalk(wayC('Emdrup St.'),wayC('Grundtvigs Kirke')));refs=['stog','planner'];break;
+ case 'd30-e-f20d3020dc67':
+  steps=wayStep('จาก Grundtvigs Kirke เดินไปป้าย Bispebjerg Torv (Tagensvej) เทียบตำแหน่งบนแผนที่และป้ายจริง เลือกสาย 6A ที่มุ่ง Nørreport St. และมี Skjolds Plads St. ในรายชื่อป้ายข้างหน้า ไม่ใช่สายที่มุ่ง Buddinge','Walk from Grundtvigs Kirke to Bispebjerg Torv (Tagensvej). Match the actual stop location and choose 6A towards Nørreport St. with Skjolds Plads St. ahead, not towards Buddinge.',wayWalk(wayC('Grundtvigs Kirke'),wayC('Bispebjerg Torv (Tagensvej)')))
+  +wayBusWait()+wayStop('Skjolds Plads St. (Tagensvej)')+wayStep('ลงรถแล้วเดินตามป้าย M ไปสถานี Skjolds Plads','After alighting, follow M signs to Skjolds Plads Metro.',wayWalk(wayC('Skjolds Plads St. (Tagensvej)'),wayC('Skjolds Plads Metro')))
+  +wayMetro('M3','Skjolds Plads','Vibenshus Runddel','Gammel Strand')+wayStep('จาก Gammel Strand เดินต่อไป Christiansborg Slot','Walk from Gammel Strand to Christiansborg Slot.',wayWalk(wayC('Gammel Strand Metro'),wayC('Christiansborg Slot')));refs=['bus6','m3','planner'];break;
+ case 'd02-e-0c8f0a452903':
+  steps=wayStep('จากจุดฝากกระเป๋า เดินไปสถานี København H มองหาป้าย S สีแดง','Walk from the luggage drop to København H; locate the red S-train symbol.',wayWalk(wayC('Colbjørnsensgade 5–11'),wayC('København H')))
+  +wayRail('S-tog B','København H','Carlsberg','ทิศทาง Høje Taastrup ตรวจว่าจอด Carlsberg','Direction Høje Taastrup; verify Carlsberg is served.')
+  +wayStep('ออกจากสถานี Carlsberg St. เดินตามแผนที่ไป Home of Carlsberg','Exit Carlsberg St. and walk to Home of Carlsberg.',wayWalk(wayC('Carlsberg St.'),wayC('Home of Carlsberg')));refs=['stog','planner'];break;
+ case 'd08-e-0859262bdc55':
+  steps=wayRail('RE 1046','København H','Københavns Lufthavn','ตรวจขบวนจริงและให้มี Københavns Lufthavn ในรายชื่อสถานี ไม่เดาชานชาลาหรือปลายทางสุดสาย','Verify actual train and that Københavns Lufthavn is in the stopping list. Do not guess platform or final destination.')
+  +wayStep('เมื่อถึงสถานีสนามบิน ให้เดินตามป้าย Terminal 2 จากอาคารสนามบิน ตรวจจอเที่ยวบินและเคาน์เตอร์เช็กอิน','At the airport railway station, follow airport signs to Terminal 2, then check the flight and check-in counter screens.');break;
+ default:return null;
+ }
+ return {title,body:(note?'<div class="way-caution">'+note+'</div>':'')+'<ol class="way-steps">'+steps+'</ol>'+wayRefs(refs)};
+}
+function wayInsert(a){
+ const route=wayRoute(a.dataset.eventId);if(!route)return null;
+ // The special Aarhus bus is strictly a backup. Keep the walking option upfront.
+ if(a.dataset.eventId==='d26-e-1cde8703c95a'){
+  const old=a.querySelector(':scope > p');if(old)old.innerHTML=b('แผนหลักคือเดิน 20–25 นาที มีเวลาเผื่อ 2–7 นาที หากฝนตกให้พิจารณารถบัส 3A ตามขั้นตอนด้านล่าง','Main plan: walk 20–25 minutes with a 2–7 minute buffer. In rain, consider bus 3A using the steps below.');
+  const p=document.createElement('div');p.className='way-main';
+  p.innerHTML='<strong>'+b('🚶 แผนหลัก: เดินไปทางเข้าพิพิธภัณฑ์','🚶 Main plan: walk to the museum entrance')+'</strong>'+dkP('ออกจาก Aarhus H ทางลานหน้าสถานี Banegårdspladsen เปิดทางเดินไปทางเข้า Viborgvej 2 ตรงมุม Silkeborgvej / Viborgvej ตามแผน 20–25 นาที หากไม่สะดวกเดิน ให้เปิดแผนสำรองด้านล่าง','Leave Aarhus H towards Banegårdspladsen. Open walking directions to the Viborgvej 2 entrance at Silkeborgvej/Viborgvej. Allow the planned 20–25 minutes; open the backup below if walking is unsuitable.')+wayWalk(wayA('Aarhus H'),wayA('Den Gamle By, Viborgvej 2'));
+  const pos=a.querySelector(':scope > p,:scope > .route-breakdown');if(pos)pos.after(p);else a.append(p);
+ }
+ const fold=familyFold(...route.title,route.body,'family-context family-boarding way-specific');
+ if(a.dataset.eventId==='d26-e-1cde8703c95a'){const prev=a.querySelector(':scope > .practical-note');if(prev){prev.querySelector('summary').innerHTML=b('เวลาเดินและรอบสำรองที่เคยบันทึก','Previously recorded walking and backup times');fold.querySelector('.family-fold-body').append(prev)}}
+ return fold;
+}
+
 function dkDayModes(root,k){
  const dkDays=new Set(['d22','d23','d24','d25','d26','d27','d28','d29','d30','d31','d01','d02','d06','d07','d08']);if(!dkDays.has(k))return;
  // Reuse the verified guide text, rather than maintaining different instructions on different pages.
@@ -1133,12 +1258,12 @@ function dkDayModes(root,k){
   if(/\bBus\s*\d|รถบัส(?:สาย|\s*\d)|\b(?:5C|6A|3A)\b/i.test(text))modes.push(k==='d26'||k==='d27'?'aarhus':'bus');
   if(/\b(?:Letbanen|Letbane)\b/i.test(text)&&!modes.includes('aarhus'))modes.push('aarhus');
   if(/\bHavnebus\b|harbour bus/i.test(text))modes.push('harbour');
-  if(!modes.length)continue;
+  const specific=wayInsert(a);if(!modes.length&&!specific)continue;
   const titles={train:['🚆 รถไฟ','🚆 Train'],strain:['🚆 รถไฟ S-tog','🚆 S-train'],metro:['Ⓜ Metro','Ⓜ Metro'],bus:['🚌 รถบัส','🚌 Bus'],aarhus:['🚌 รถบัส/รถราง Aarhus','🚌 Aarhus bus/light rail'],harbour:['⛴ รถโดยสารทางน้ำ','⛴ Harbour bus']};
   const modeNames=lang=>modes.map(id=>titles[id][lang==='th'?0:1]).join(' · ');
   const labels=['วิธีขึ้นรถ: '+modeNames('th'),'How to board: '+modeNames('en')];
   const modeBody=modes.map(id=>'<section class="family-mode"><h4>'+b(...titles[id])+'</h4>'+dkMode(id)+'</section>').join('');
-  const instructions=familyFold(...labels,modeBody,'family-context family-boarding');
+  const instructions=specific||familyFold(...labels,modeBody,'family-context family-boarding');
   const ticketBody=dkP('หากมีตั๋วที่ใช้ได้สำหรับเที่ยวนี้แล้ว ให้ใช้ตั๋วเดิม ไม่เช็กอินเพิ่ม หากยังไม่มีตั๋ว แนะนำ Rejsekort App เมื่อสมัครและชำระเงินได้จริง มิฉะนั้นใช้ Rejsebillet หรือตู้ขายตั๋ว ตรวจสิทธิ์และโซนก่อนขึ้น','If you already hold a valid ticket for this leg, use it and do not check in again. If not, use Rejsekort App if setup and payment work, otherwise Rejsebillet or a ticket machine. Verify coverage and zones before boarding.')
   const pay=familyFold('🎟 วิธีใช้ตั๋ว (ถ้ายังไม่มีตั๋ว)','🎟 How to pay (if not already ticketed)',ticketBody,'family-context family-payment');
   for(const proc of procedures){const clone=proc.cloneNode(true);clone.removeAttribute('id');pay.querySelector('.family-fold-body').append(clone)}

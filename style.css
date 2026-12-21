@@ -372,3 +372,15 @@ body[data-page=daily] .event-links button,body[data-page=daily] .event-links a{f
 .way-ask{border:1px solid #c4d5e7;border-radius:10px;background:#f2f7fc;padding:.85rem;margin:.7rem 0}
 .way-ask strong,.way-ask>span{display:block}
 .way-ask>span{margin-top:.35rem;color:#425e75;font-size:.9em}
+
+/* Action-by-action travel instructions, readable without scanning a long paragraph. */
+.way-phase{margin:14px 0 20px;padding:0;min-width:0}
+.way-phase>h4{margin:0 0 8px;padding:6px 0;border-bottom:1px solid #d9e3ed;font-size:17px;line-height:1.55;color:#203c58;font-weight:750}
+.way-phase .way-steps{margin:0;padding-left:1.45rem}
+.way-phase .way-steps li{padding:3px 0 5px .15rem;margin:0;border:0;line-height:1.6;font-size:16px;overflow-wrap:break-word}
+.way-phase .way-steps li strong{font-weight:750;color:#172d43}
+.way-phase .way-link{margin:7px 0 3px;font-size:14px}
+.way-leg{padding:0;margin:18px 0}
+.way-leg+.way-leg{border-top:2px solid #c4d5e6;padding-top:13px}
+.way-leg-title{background:#edf3fa;color:#254d76;padding:10px;border-radius:8px;margin:0 0 12px;font-size:16px;line-height:1.6}
+.way-specific .way-caution p{font-size:15px;line-height:1.55;margin:5px 0}

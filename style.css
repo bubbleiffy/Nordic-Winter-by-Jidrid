@@ -393,3 +393,5 @@ button,select,.btn,.way-link{min-height:48px}
 .family-context>summary,body[data-page=daily] .timeline-event>details>summary{min-height:52px;font-size:18px!important}
 @media(max-width:430px){.app-header .brand small{font-size:12px;letter-spacing:0}.language button{min-height:44px}.family-dest{font-size:18px}.family-bottom-days button{font-size:16px}.family-date-row{min-height:52px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.term-group{display:inline;white-space:nowrap}.term-word{text-decoration:underline dotted;text-underline-offset:3px}.term-group .pron-star,.timeline-event .term-group .pron-star,body[data-lang=en] .term-group .pron-star.glossary-term{text-decoration:none!important;white-space:nowrap!important;vertical-align:super!important;font-size:.72em!important;line-height:0!important;margin-left:2px!important;color:#2456a0!important;pointer-events:auto!important}

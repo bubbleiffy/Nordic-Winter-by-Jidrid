@@ -1268,6 +1268,10 @@ function dkDayModes(root,k){
  const procedures=['dk-dsb'].map(id=>guide.content.querySelector('#'+id)).filter(Boolean);
  for(const a of root.querySelectorAll('.timeline-event')){
   const text=[...a.querySelectorAll(':scope > h3,:scope > p,:scope > .route-breakdown')].map(p=>p.textContent).join(' ');
+  const heading=a.querySelector('h3')?.textContent||'';
+  if(/ฝากกระเป๋า|รับกระเป๋า|luggage storage|collect luggage/i.test(heading)&&!/รถบัส|รถไฟ|นั่งรถ|bus to|train to/i.test(heading)){
+   if(k==='d26'&&/ฝากกระเป๋า/i.test(heading)){a.append(familyFold('🧳 วิธีฝากกระเป๋า','🧳 How to store luggage',dkSteps([['เลือกตู้ที่ใส่กระเป๋าได้ครบ ปิดประตูแล้วกดเบา ๆ 3–4 วินาที','Choose a suitable locker, close and press the door gently for 3–4 seconds.'],['ไปที่เครื่องชำระเงินที่ส่งเสียง ใช้บัตร Visa หรือ Mastercard จ่ายค่าฝาก','Go to the payment terminal that beeped and pay by card.'],['เก็บใบเสร็จและถ่ายรูป QR Code ไว้ สแกนเมื่อกลับมารับกระเป๋า','Keep the receipt and photograph the QR code for collection.']])+ '<p><a href="https://www.dsb.dk/en/all-about-the-journey/at-the-station/lockers">DSB · Luggage lockers</a></p>','family-context'))}continue;
+  }
   const modes=[];
   if(/\b(?:ICL?\s*\d+|ECE\s*\d+|RE\s*\d+|Kystbanen|InterCity)\b/i.test(text))modes.push('train');
   if(/\bS[- ]?(?:tog|train)\b/i.test(text))modes.push('strain');
@@ -1275,7 +1279,7 @@ function dkDayModes(root,k){
   if(/\bBus\s*\d|รถบัส(?:สาย|\s*\d)|\b(?:5C|6A|3A)\b/i.test(text))modes.push(k==='d26'||k==='d27'?'aarhus':'bus');
   if(/\b(?:Letbanen|Letbane)\b/i.test(text)&&!modes.includes('aarhus'))modes.push('aarhus');
   if(/\bHavnebus\b|harbour bus/i.test(text))modes.push('harbour');
-  const specific=wayInsert(a);if(!modes.length&&!specific)continue;
+  const specific=wayInsert(a);if(!specific&&!/นั่งรถ|ขึ้นรถ|เดินทางด้วย|รถไฟจาก|รถบัสจาก|metro from|take the|train from|bus from/i.test(heading))continue;if(!modes.length&&!specific)continue;
   const titles={train:['🚆 รถไฟ','🚆 Train'],strain:['🚆 รถไฟ S-tog','🚆 S-train'],metro:['Ⓜ Metro','Ⓜ Metro'],bus:['🚌 รถบัส','🚌 Bus'],aarhus:['🚌 รถบัส/รถราง Aarhus','🚌 Aarhus bus/light rail'],harbour:['⛴ รถโดยสารทางน้ำ','⛴ Harbour bus']};
   const modeNames=lang=>modes.map(id=>titles[id][lang==='th'?0:1]).join(' · ');
   const labels=['วิธีขึ้นรถ: '+modeNames('th'),'How to board: '+modeNames('en')];
@@ -1283,7 +1287,8 @@ function dkDayModes(root,k){
   const instructions=specific||familyFold(...labels,modeBody,'family-context family-boarding');
   const booked=(data.eventDocuments?.[a.dataset.eventId]||[]).some(id=>{const d=data.privateDocuments?.[id];return d&&!/ใบเสร็จ|receipt|kvittering/i.test([d.th,d.en,d.filename].join(' '))&&/ตั๋วรถไฟ|train ticket|billet/i.test([d.th,d.en,d.filename].join(' '))});
   const ticketBody=booked?dkP('ซื้อตั๋วแล้ว เปิดตั๋วในการ์ดนี้ให้เจ้าหน้าที่ตรวจ ไม่ต้องซื้อหรือเช็กอินซ้ำ','Already booked. Open the ticket on this card for inspection. No extra purchase or check-in.') : (modes.includes('aarhus')?dkSteps([['เปิด DSB App เลือก Check-in เพิ่มผู้ใหญ่ให้ครบ 4 คน แล้วเช็กอินก่อนขึ้นรถ','Open DSB App, add four adults and check in before boarding.'],['เมื่อถึงปลายทางและลงรถแล้ว ให้ Check out','Check out after alighting at the destination.'],['หาก Check-in ใช้ไม่ได้ ให้เดินแทนหรือซื้อตั๋วรายวันผ่านเว็บไซต์ Midttrafik ก่อนขึ้น ห้ามขึ้นรถโดยไม่มีตั๋ว รถบัสเมือง Aarhus ไม่ขายตั๋วบนรถ','If check-in fails, walk or buy a Midttrafik day ticket online before boarding. No tickets sold on city buses.']])+ '<p><a href="https://www.midttrafik.dk/english/tickets/">Midttrafik · Day ticket ↗</a></p>':dkSteps([['เปิด DSB App แล้วค้นหาต้นทางและปลายทางตามการ์ดนี้','Open DSB App and search the stops on this card.'],['เลือกผู้ใหญ่ 4 คน หากเดินทางพร้อมกัน แล้วซื้อตั๋วก่อนขึ้นรถ','Select four adults when travelling together and buy before boarding.'],['หากซื้อในแอปไม่ได้ ให้ใช้ตู้ขายตั๋วหรือสอบถามเจ้าหน้าที่','If unavailable in the app, use a ticket machine or ask staff.']]));
-  const pay=familyFold(booked?'🎟 ซื้อตั๋วแล้ว':'🎟 วิธีซื้อตั๋ว',booked?'🎟 Already booked':'🎟 How to buy tickets',ticketBody,'family-context family-payment');
+  const pairs={'d26-e-1cde8703c95a':['Park Allé/Rådhuset','Den Gamle By'],'d28-e-ea6d7fde6a44':['Otto Mønsteds Plads (Rysensteensgade)','Nørreport St. (Nørre Voldgade)'],'d28-e-0036df689bbe':['Marmorkirken','Christianshavn'],'d28-e-745add7e8ae3':['Christianshavn','Kongens Nytorv'],'d06-e-7683c21c27c1':['Helsingør St.','København H'],'d08-e-0859262bdc55':['København H','Københavns Lufthavn']};const pair=pairs[a.dataset.eventId];const searchFields=(!booked&&pair)?pair.map((v,i)=>'<p>'+b(i?'ปลายทาง (Til)':'ต้นทาง (Fra)',i?'To':'From')+': <strong>'+E(v)+'</strong> <button type="button" data-copy="'+E(v)+'">'+b('คัดลอก','Copy')+'</button></p>').join(''):'';
+  const pay=familyFold(booked?'🎟 ซื้อตั๋วแล้ว':'🎟 วิธีซื้อตั๋ว',booked?'🎟 Already booked':'🎟 How to buy tickets',searchFields+ticketBody,'family-context family-payment');
   const action=a.querySelector(':scope > .event-actions'),pos=action||a.querySelector(':scope > .story,:scope > .event-links');
   if(pos){pos.before(instructions);if(action)action.after(pay);else instructions.after(pay)}else{a.append(instructions,pay)}
  }

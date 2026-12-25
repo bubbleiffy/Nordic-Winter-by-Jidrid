@@ -677,9 +677,9 @@ function markReadings(root){
    const inlineReading=/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end));
    if(inlineReading&&!hasInfo)continue;
    frag.append(document.createTextNode(t.slice(offset,m.index)));
-   frag.append(document.createTextNode(term));
-   if(reading&&!inlineReading&&!isEn){const star=document.createElement('button');star.type='button';star.className='pron-star reading-star';star.dataset.term=term;star.dataset.pron=reading;star.textContent='*';star.setAttribute('aria-label','คำอ่าน '+term);frag.append(star)}
-   if(hasInfo){const info=document.createElement('button');info.type='button';info.className='pron-star glossary-term glossary-info';info.dataset.term=term;if(g)info.dataset.glossary=key;if(note)info.dataset.noteId=note.id;info.textContent='ⓘ';info.setAttribute('aria-label',term+' — ข้อมูลเพิ่มเติม / Information');frag.append(info)}
+   const termGroup=document.createElement('span');termGroup.className='term-group';const word=document.createElement('span');word.className='term-word';word.textContent=term;termGroup.append(word);frag.append(termGroup);
+   if(reading&&!inlineReading&&!isEn){const star=document.createElement('button');star.type='button';star.className='pron-star reading-star';star.dataset.term=term;star.dataset.pron=reading;star.textContent='*';star.setAttribute('aria-label','คำอ่าน '+term);termGroup.append(star)}
+   if(hasInfo){const info=document.createElement('button');info.type='button';info.className='pron-star glossary-term glossary-info';info.dataset.term=term;if(g)info.dataset.glossary=key;if(note)info.dataset.noteId=note.id;info.textContent='ⓘ';info.setAttribute('aria-label',term+' — ข้อมูลเพิ่มเติม / Information');termGroup.append(info)}
    offset=end;
   }
   if(offset){frag.append(document.createTextNode(t.slice(offset)));node.replaceWith(frag)}else node.nodeValue=t;

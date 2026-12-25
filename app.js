@@ -1284,9 +1284,9 @@ function dkDayModes(root,k){
   const labels=['วิธีขึ้นรถ: '+modeNames('th'),'How to board: '+modeNames('en')];
   const modeBody=modes.map(id=>'<section class="family-mode"><h4>'+b(...titles[id])+'</h4>'+dkModePhases(id)+'</section>').join('');
   const instructions=specific||familyFold(...labels,modeBody,'family-context family-boarding');
-  const ticketBody=dkP('หากมีตั๋วที่ใช้ได้สำหรับเที่ยวนี้แล้ว ให้ใช้ตั๋วเดิม ไม่เช็กอินเพิ่ม หากยังไม่มีตั๋ว ให้ซื้อผ่าน DSB App หากรองรับเที่ยวนี้ หรือใช้ตู้ขายตั๋ว ตรวจสิทธิ์และโซนก่อนขึ้น','If you already hold a valid ticket for this leg, use it and do not check in again. If not, buy in DSB App if supported, otherwise use a ticket machine. Verify coverage and zones before boarding.')
-  const pay=familyFold('🎟 ตั๋วที่ต้องใช้: ซื้อหรือเช็กอินอย่างไร','🎟 Tickets: buy or check in',ticketBody,'family-context family-payment');
-  for(const proc of procedures){const clone=proc.cloneNode(true);clone.removeAttribute('id');pay.querySelector('.family-fold-body').append(clone)}
+  const booked=(data.eventDocuments?.[a.dataset.eventId]||[]).some(id=>{const d=data.privateDocuments?.[id];return d&&!/ใบเสร็จ|receipt|kvittering/i.test([d.th,d.en,d.filename].join(' '))&&/ตั๋วรถไฟ|train ticket|billet/i.test([d.th,d.en,d.filename].join(' '))});
+  const ticketBody=booked?dkP('ซื้อตั๋วแล้ว เปิดตั๋วในการ์ดนี้ให้เจ้าหน้าที่ตรวจ ไม่ต้องซื้อหรือเช็กอินซ้ำ','Already booked. Open the ticket on this card for inspection. No extra purchase or check-in.') : dkSteps([['เปิด DSB App แล้วค้นหาต้นทางและปลายทางตามการ์ดนี้','Open DSB App and search the stops on this card.'],['เลือกผู้ใหญ่ 4 คน หากเดินทางพร้อมกัน แล้วซื้อตั๋วก่อนขึ้นรถ','Select four adults when travelling together and buy before boarding.'],['หากซื้อในแอปไม่ได้ ให้ใช้ตู้ขายตั๋วหรือสอบถามเจ้าหน้าที่','If unavailable in the app, use a ticket machine or ask staff.']]);
+  const pay=familyFold(booked?'🎟 ซื้อตั๋วแล้ว':'🎟 วิธีซื้อตั๋ว',booked?'🎟 Already booked':'🎟 How to buy tickets',ticketBody,'family-context family-payment');
   const action=a.querySelector(':scope > .event-actions'),pos=action||a.querySelector(':scope > .story,:scope > .event-links');
   if(pos){pos.before(instructions);if(action)action.after(pay);else instructions.after(pay)}else{a.append(instructions,pay)}
  }

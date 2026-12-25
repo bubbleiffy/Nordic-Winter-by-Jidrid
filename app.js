@@ -65,7 +65,7 @@ function enhanceCards(){
  a.prepend(row);
  // original copy controls and map links. Imported inline handlers are stripped.
  a.querySelectorAll('button').forEach(btn=>{if(!btn.dataset.skip&&(/copy|คัดลอก|⧉/i.test(btn.textContent))){btn.dataset.copy='1';btn.innerHTML=b('คัดลอกชื่อ','Copy name')}})
- a.querySelectorAll('a').forEach(l=>{if(/^Map\s*↗?$/i.test(l.textContent.trim()))l.innerHTML=b('แผนที่ ↗','Map ↗')})
+ a.querySelectorAll('a').forEach(l=>{if(/^Map\s*↗?$/i.test(l.textContent.trim()))l.innerHTML=b('ดูตำแหน่ง ↗','Map ↗')})
  });
  document.querySelectorAll('#canal article').forEach(a=>a.querySelectorAll('button').forEach(btn=>btn.dataset.copy='1'));
 }
@@ -89,7 +89,7 @@ function render(){
  if(hubFor(page)==='references'){renderReferencesHub(p);return}
  if(data.days.includes(page)){
  p.innerHTML=dayControls(page);
- p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);familyDayContext(p,page);markReadings(p);
+ p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);familyDayContext(p,page);markReadings(p);attachPrivateDocuments(p);
  p.insertAdjacentHTML('beforeend','<details class="day-settings family-settings"><summary>'+b('แผนเสริมและทางเลือกเมื่อล่าช้า','Optional stops and fallback choices')+'</summary>'+skipGuide(page)+'</details>'+dayControls(page,true));return;
  }
  if(data.sections[page]){p.append(safeHtml(data.sections[page]));enhanceCards();if(['culture','canal','art','stops'].includes(page))referenceStory(p,page);else rewriteSources(p);if(page==='bags')formatLuggage(p);else formatReferencePages(p,page);markReadings(p);
@@ -1335,3 +1335,5 @@ function familyDayContext(root,k){
 }
 
 start();
+
+function attachPrivateDocuments(root){for(const a of root.querySelectorAll('article[data-event-id]')){const ids=data.eventDocuments?.[a.dataset.eventId]||[];if(!ids.length)continue;const box=document.createElement('div');box.className='private-ticket-box';for(const id of ids){const doc=data.privateDocuments?.[id];if(!doc)continue;const btn=document.createElement('button');btn.type='button';btn.className='private-ticket';btn.textContent='📄 '+msg(doc.th,doc.en);btn.addEventListener('click',()=>{try{const bytes=Uint8Array.from(atob(doc.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}catch(e){alert(msg('เปิดเอกสารไม่ได้','Cannot open document'))}});box.append(btn)}a.append(box)}}

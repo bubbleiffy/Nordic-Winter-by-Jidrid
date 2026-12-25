@@ -426,7 +426,7 @@ function eventFooters(a){
  const wrap=document.createElement('div');wrap.className='event-links';
  items.forEach(x=>{if(x.matches('button[data-copy]')){x.innerHTML=b('คัดลอกชื่อสถานที่','Copy place name');if(a.classList.contains('stay-card')){x.remove();return;}}
    wrap.append(x)
- });if(!a.classList.contains('stay-card')){const btn=document.createElement('button');btn.className='visited-btn';btn.dataset.visited=a.dataset.eventId;const done=!!state.visits?.[a.dataset.eventId];btn.setAttribute('aria-pressed',done);btn.innerHTML=done?b('✓ เที่ยวแล้ว','✓ Visited'):b('เที่ยวแล้ว','Mark visited');wrap.append(btn)}if(wrap.children.length)a.append(wrap)
+ });if(wrap.children.length)a.append(wrap)
 }
 
 function buildTimeline(root,k){
@@ -677,13 +677,10 @@ function markReadings(root){
    const inlineReading=/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end));
    if(inlineReading&&!hasInfo)continue;
    frag.append(document.createTextNode(t.slice(offset,m.index)));
-   const btn=document.createElement('button');btn.type='button';btn.className='pron-star'+(hasInfo?' glossary-term':'');btn.dataset.term=term;btn.dataset.pron=reading;
-   if(g)btn.dataset.glossary=key;if(note)btn.dataset.noteId=note.id;
-   btn.setAttribute('aria-label',hasInfo?term+' — คำอ่านและเรื่องน่ารู้ / Pronunciation and context':'คำอ่าน '+term);
-   btn.append(document.createTextNode(term));
-   if(reading&&!inlineReading){const star=document.createElement('sup');star.className='reading-star';star.textContent='*';btn.append(star)}
-   if(hasInfo){const info=document.createElement('span');info.className='glossary-info';info.textContent='ⓘ';info.setAttribute('aria-hidden','true');btn.append(info)}
-   frag.append(btn);offset=end;
+   frag.append(document.createTextNode(term));
+   if(reading&&!inlineReading&&!isEn){const star=document.createElement('button');star.type='button';star.className='pron-star reading-star';star.dataset.term=term;star.dataset.pron=reading;star.textContent='*';star.setAttribute('aria-label','คำอ่าน '+term);frag.append(star)}
+   if(hasInfo){const info=document.createElement('button');info.type='button';info.className='pron-star glossary-term glossary-info';info.dataset.term=term;if(g)info.dataset.glossary=key;if(note)info.dataset.noteId=note.id;info.textContent='ⓘ';info.setAttribute('aria-label',term+' — ข้อมูลเพิ่มเติม / Information');frag.append(info)}
+   offset=end;
   }
   if(offset){frag.append(document.createTextNode(t.slice(offset)));node.replaceWith(frag)}else node.nodeValue=t;
  }

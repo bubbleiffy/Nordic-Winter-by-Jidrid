@@ -89,7 +89,7 @@ function render(){
  if(hubFor(page)==='references'){renderReferencesHub(p);return}
  if(data.days.includes(page)){
  p.innerHTML=dayControls(page);
- p.append(safeHtml(data.sections[page]));enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);familyDayContext(p,page);simplifyTravel(p);markReadings(p);attachPrivateDocuments(p);
+ p.append(safeHtml(data.sections[page]));p.querySelectorAll('img').forEach(img=>{img.loading='lazy';img.decoding='async'});enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);familyDayContext(p,page);simplifyTravel(p);markReadings(p);attachPrivateDocuments(p);
  p.insertAdjacentHTML('beforeend','<details class="day-settings family-settings"><summary>'+b('แผนเสริมและทางเลือกเมื่อล่าช้า','Optional stops and fallback choices')+'</summary>'+skipGuide(page)+'</details>'+dayControls(page,true));return;
  }
  if(data.sections[page]){p.append(safeHtml(data.sections[page]));enhanceCards();if(['culture','canal','art','stops'].includes(page))referenceStory(p,page);else rewriteSources(p);if(page==='bags')formatLuggage(p);else formatReferencePages(p,page);markReadings(p);
@@ -252,14 +252,11 @@ const DAY_BINDINGS={
  d04:[4,[4,1,4],[2,3,4,1]],d05:[8,[6,2],[1,1,6,4]],d06:[11,[2,4,5,7,9,10],[1,5,7,8,9,10,7]],
  d07:[9,[4,8,1],[1,1,4,6,8,8,9,5,1]],d08:[3,[2,3],[1,2,3,3,3]]
 };
-function companionNames(){
- const hit=(data?.checklist?.d23||[]).map(x=>x.th).join(' ').match(/(?:ที่|โดย)\s*([\p{Lu}][\p{Script=Latin}-]+)\s*(?:และ|and|กับ)\s*([\p{Lu}][\p{Script=Latin}-]+)/u);
- return hit?[hit[1],hit[2]]:null;
-}
+function companionNames(){return ['Henning','Ditte'];}
 function thaiProse(s,k=page){
- let t=String(s??'');const names=companionNames();
+ let t=String(s??'').replace(/\bNikolaj\b/g,'Nikolai');const names=companionNames();
  if(names&&k!=='d29'){
-   const [a,c]=names,full=a+' และ '+c;
+   const [a,c]=names,full=a+' and '+c;
    t=t.replaceAll(a+' and '+c,full).replaceAll(a+' กับ '+c,full)
       .replace(/ครอบครัวเจ้าภาพ/g,'ครอบครัวของ '+full).replace(/เจ้าภาพ|เจ้าบ้าน/g,' '+full+' ');
  }
@@ -658,21 +655,21 @@ function markReadings(root){
    nodes.push(n)
  }
  for(const node of nodes){
-  const p=node.parentElement,isEn=!!p.closest('.en'),t=isEn?node.nodeValue:thaiProse(node.nodeValue),frag=document.createDocumentFragment();let offset=0;
+  const p=node.parentElement,isEn=!!p.closest('.en'),t=isEn?node.nodeValue.replace(/\bNikolaj\b/g,'Nikolai'):thaiProse(node.nodeValue),frag=document.createDocumentFragment();let offset=0;
   const card=p.closest('article')||p.closest('.note-body,.event-actions')||root;
   // The first occurrence in every activity and its separate folded story/ticket/note is tappable.
   // Do not suppress a word solely because it appeared in another activity earlier that day.
   const scope=p.closest('.story,.event-actions,.practical-note,.note-body,article')||p.closest('section')||root;
   let seen=seenByScope.get(scope);if(!seen){seen=new Set();seenByScope.set(scope,seen)}
   for(const m of t.matchAll(re)){
-   const term=m[0],key=term.toLowerCase(),end=m.index+term.length;
+   const term=m[0],key=term.toLowerCase(),end=m.index+term.length;if(['henning','ditte','nikolaj','nikolai','tanja'].includes(key))continue;
    if(key==='munch'&&term!=='MUNCH')continue; // personal surname in text
    if(['ic','ece','re','hbf'].includes(key)&&term!==term.toUpperCase()&&term!=='Hbf')continue;
    if(['colour shift','twilight','twilight at sunset','open sky','skyspace','as seen below','your rainbow panorama'].includes(key)&&!card.textContent.match(/ARoS|James Turrell|As Seen Below/i)&&!['culture','art'].includes(page))continue;
    if(['great hall','ruins','royal stables','royal kitchen','royal reception rooms'].includes(key)&&!card.textContent.match(/Christiansborg|Royal Reception|Royal Stables|Royal Kitchen|Royal Danish Collection/i)&&page!=='culture')continue;
-   const g=GLOSSARY[key],note=noteForTerm(term,card),hasInfo=!!(g||note);
+   const seenKey=(isEn?'en:':'th:')+key;if(seen.has(seenKey))continue;const g=GLOSSARY[key],note=noteForTerm(term,card),hasInfo=!!(g||note);
    if(isEn&&!hasInfo)continue;
-   const seenKey=(isEn?'en:':'th:')+key;if(seen.has(seenKey))continue;seen.add(seenKey);
+   seen.add(seenKey);
    const reading=dict.get(key)||'';if(!reading&&!hasInfo)continue;
    const inlineReading=/^\s*\([\u0E00-\u0E7F]/u.test(t.slice(end));
    if(inlineReading&&!hasInfo)continue;

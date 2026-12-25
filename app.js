@@ -89,7 +89,7 @@ function render(){
  if(hubFor(page)==='references'){renderReferencesHub(p);return}
  if(data.days.includes(page)){
  p.innerHTML=dayControls(page);
- p.append(safeHtml(data.sections[page]));p.querySelectorAll('img').forEach(img=>{img.loading='lazy';img.decoding='async'});enhanceCards();referenceStory(p,page);buildTimeline(p,page);formatTransportCards(p);dkDayModes(p,page);familyDayContext(p,page);simplifyTravel(p);markReadings(p);attachPrivateDocuments(p);
+ p.append(safeHtml(data.sections[page]));p.querySelectorAll('img').forEach(img=>{img.loading='lazy';img.decoding='async'});for(const [name,fn] of [['cards',()=>enhanceCards()],['stories',()=>referenceStory(p,page)],['timeline',()=>buildTimeline(p,page)],['transport',()=>formatTransportCards(p)],['boarding',()=>dkDayModes(p,page)],['context',()=>familyDayContext(p,page)],['text',()=>simplifyTravel(p)],['tickets',()=>attachPrivateDocuments(p)]]){try{fn()}catch(e){console.error(name,e)}}; const cards=[...p.querySelectorAll('.timeline-event')];let cursor=0;function annotateNext(){if(!p.contains(cards[cursor]))return;try{markReadings(cards[cursor])}catch(e){console.error(e)}cursor++;if(cursor<cards.length)setTimeout(annotateNext,30)}setTimeout(annotateNext,50);
  p.insertAdjacentHTML('beforeend','<details class="day-settings family-settings"><summary>'+b('แผนเสริมและทางเลือกเมื่อล่าช้า','Optional stops and fallback choices')+'</summary>'+skipGuide(page)+'</details>'+dayControls(page,true));return;
  }
  if(data.sections[page]){p.append(safeHtml(data.sections[page]));enhanceCards();if(['culture','canal','art','stops'].includes(page))referenceStory(p,page);else rewriteSources(p);if(page==='bags')formatLuggage(p);else formatReferencePages(p,page);markReadings(p);

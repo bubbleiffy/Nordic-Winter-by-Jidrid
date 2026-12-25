@@ -83,7 +83,7 @@ function render(){
  $('toolbar').innerHTML=data&&page!=='index'?'<div class="page-top"><button data-result="emergency" class="emergency-quick">🆘 '+b('ฉุกเฉิน','Emergency')+'</button><button data-nav="index" class="home-back">‹ '+b('ทุกวันที่เที่ยว','All dates')+'</button></div>':'';
  let p=$('page');p.innerHTML='';
  if(!data){p.innerHTML=newHome();$('filePanel').open=true;return;}
- if(page==='index'||page==='more'){p.innerHTML=newHome();$('filePanel').open=false;return}
+ if(page==='index'||page==='more'){p.innerHTML=newHome();privateDocumentList(p);$('filePanel').open=false;return}
  if(hubFor(page)==='checklist'){renderTicketHub(p);return}
  if(hubFor(page)==='guide'){renderGuideHub(p);return}
  if(hubFor(page)==='references'){renderReferencesHub(p);return}
@@ -1042,7 +1042,7 @@ const DK_MODES={
  ],links:['dot','single']},
  aarhus:{title:['🚌 รถบัสเมือง Aarhus และ Letbanen','🚌 Aarhus buses and Letbanen'],steps:[
  ['รถบัสเมืองสีเหลืองใน Aarhus ขึ้นและลงได้ทุกประตู แต่ซื้อเงินสดบนรถไม่ได้ และรถราง Letbanen ต้องมีตั๋วก่อนขึ้นเช่นกัน','Yellow Aarhus city buses allow any boarding or exit door, but do not sell cash tickets onboard. Letbanen also requires a valid ticket before boarding.'],
- ['ซื้อด้วย Rejsebillet หรือเช็กอิน Rejsekort/DSB App ก่อนขึ้น หากใช้ Basiskort ให้ใช้เครื่องสีเหลืองที่ประตูกลางรถบัส และที่ชานชาลารถรางก่อนขึ้น','Buy through Rejsebillet or check in with Rejsekort/DSB before boarding. For Basiskort use the yellow reader at the bus middle door or light-rail platform before boarding.'],
+ ['ซื้อผ่าน DSB App หากรองรับ หรือใช้ตู้ขายตั๋วก่อนขึ้น','Buy in DSB App if supported, or use a ticket machine before boarding.'],
  ['จอปลายทางและปุ่ม STOP ของรถบัสใช้เหมือนรถบัสทั่วไป สำหรับรถราง ให้ดูสายและปลายทางที่ชานชาลา รอให้คนลงก่อนและเปิดประตูด้วยปุ่มหากจำเป็น','Use the bus destination display and STOP button. For the light rail, check line and direction at the platform, allow people off first and press the door button if needed.'],
  ['ถ้าเป็นรถบัสภูมิภาค รถหลายสายรับเงินสด DKK จากคนขับ แต่ไม่ใช่ทุกสาย อย่าพึ่งวิธีนี้หากยังไม่ได้ตรวจ','Many regional buses sell tickets for DKK cash through the driver, but not all; do not rely on this unverified.'],
  ['ถ้าเดินเที่ยวได้ตามแผน ไม่ต้องซื้อตั๋วรถบัสเผื่อไว้ล่วงหน้า','If walking as planned is feasible, do not pre-buy an unnecessary bus ticket.']
@@ -1268,7 +1268,7 @@ function dkDayModes(root,k){
  const dkDays=new Set(['d22','d23','d24','d25','d26','d27','d28','d29','d30','d31','d01','d02','d06','d07','d08']);if(!dkDays.has(k))return;
  // Reuse the verified guide text, rather than maintaining different instructions on different pages.
  const guide=document.createElement('template');guide.innerHTML=dkGuide();
- const procedures=['dk-rk','dk-single','dk-dsb','dk-basic'].map(id=>guide.content.querySelector('#'+id)).filter(Boolean);
+ const procedures=['dk-dsb'].map(id=>guide.content.querySelector('#'+id)).filter(Boolean);
  for(const a of root.querySelectorAll('.timeline-event')){
   const text=[...a.querySelectorAll(':scope > h3,:scope > p,:scope > .route-breakdown')].map(p=>p.textContent).join(' ');
   const modes=[];
@@ -1284,7 +1284,7 @@ function dkDayModes(root,k){
   const labels=['วิธีขึ้นรถ: '+modeNames('th'),'How to board: '+modeNames('en')];
   const modeBody=modes.map(id=>'<section class="family-mode"><h4>'+b(...titles[id])+'</h4>'+dkModePhases(id)+'</section>').join('');
   const instructions=specific||familyFold(...labels,modeBody,'family-context family-boarding');
-  const ticketBody=dkP('หากมีตั๋วที่ใช้ได้สำหรับเที่ยวนี้แล้ว ให้ใช้ตั๋วเดิม ไม่เช็กอินเพิ่ม หากยังไม่มีตั๋ว แนะนำ Rejsekort App เมื่อสมัครและชำระเงินได้จริง มิฉะนั้นใช้ Rejsebillet หรือตู้ขายตั๋ว ตรวจสิทธิ์และโซนก่อนขึ้น','If you already hold a valid ticket for this leg, use it and do not check in again. If not, use Rejsekort App if setup and payment work, otherwise Rejsebillet or a ticket machine. Verify coverage and zones before boarding.')
+  const ticketBody=dkP('หากมีตั๋วที่ใช้ได้สำหรับเที่ยวนี้แล้ว ให้ใช้ตั๋วเดิม ไม่เช็กอินเพิ่ม หากยังไม่มีตั๋ว ให้ซื้อผ่าน DSB App หากรองรับเที่ยวนี้ หรือใช้ตู้ขายตั๋ว ตรวจสิทธิ์และโซนก่อนขึ้น','If you already hold a valid ticket for this leg, use it and do not check in again. If not, buy in DSB App if supported, otherwise use a ticket machine. Verify coverage and zones before boarding.')
   const pay=familyFold('🎟 ตั๋วที่ต้องใช้: ซื้อหรือเช็กอินอย่างไร','🎟 Tickets: buy or check in',ticketBody,'family-context family-payment');
   for(const proc of procedures){const clone=proc.cloneNode(true);clone.removeAttribute('id');pay.querySelector('.family-fold-body').append(clone)}
   const action=a.querySelector(':scope > .event-actions'),pos=action||a.querySelector(':scope > .story,:scope > .event-links');
@@ -1336,4 +1336,6 @@ function familyDayContext(root,k){
 
 start();
 
-function attachPrivateDocuments(root){for(const a of root.querySelectorAll('article[data-event-id]')){const ids=data.eventDocuments?.[a.dataset.eventId]||[];if(!ids.length)continue;const box=document.createElement('div');box.className='private-ticket-box';for(const id of ids){const doc=data.privateDocuments?.[id];if(!doc)continue;const btn=document.createElement('button');btn.type='button';btn.className='private-ticket';btn.textContent='📄 '+msg(doc.th,doc.en);btn.addEventListener('click',()=>{try{const bytes=Uint8Array.from(atob(doc.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}catch(e){alert(msg('เปิดเอกสารไม่ได้','Cannot open document'))}});box.append(btn)}a.append(box)}}
+function attachPrivateDocuments(root){for(const a of root.querySelectorAll('article[data-event-id]')){const ids=data.eventDocuments?.[a.dataset.eventId]||[];if(!ids.length)continue;const box=document.createElement('div');box.className='private-ticket-box';for(const id of ids){const doc=data.privateDocuments?.[id];if(!doc)continue;const btn=document.createElement('button');btn.type='button';btn.className='private-ticket';btn.textContent='📄 '+msg(doc.th,doc.en);btn.addEventListener('click',()=>{try{const bytes=Uint8Array.from(atob(doc.base64),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)}catch(e){alert(msg('เปิดเอกสารไม่ได้','Cannot open document'))}});box.append(btn)}a.querySelector('h3')?.after(box)}}
+
+function privateDocumentList(root){const docs=Object.entries(data.privateDocuments||{});const panel=document.createElement('section');panel.className='private-ticket-box';const h=document.createElement('h3');h.textContent=msg('ตั๋วและเอกสารทั้งหมด','All tickets and documents')+' ('+docs.length+')';panel.append(h);if(!docs.length){panel.append(msg('ยังไม่มีไฟล์ตั๋วในข้อมูลที่นำเข้า กรุณานำเข้า PRIVATE R20.3','No PDFs in imported data. Import PRIVATE R20.3.'))}for(const [id,doc] of docs){const btn=document.createElement('button');btn.className='private-ticket';btn.textContent='📄 '+msg(doc.th,doc.en)+' · '+doc.filename;btn.onclick=()=>{const url=URL.createObjectURL(new Blob([Uint8Array.from(atob(doc.base64),c=>c.charCodeAt(0))],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)};panel.append(btn)}root.prepend(panel)}

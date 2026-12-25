@@ -83,7 +83,7 @@ function render(){
  $('toolbar').innerHTML=data&&page!=='index'?'<div class="page-top"><button data-result="emergency" class="emergency-quick">🆘 '+b('ฉุกเฉิน','Emergency')+'</button><button data-nav="index" class="home-back">‹ '+b('ทุกวันที่เที่ยว','All dates')+'</button></div>':'';
  let p=$('page');p.innerHTML='';
  if(!data){p.innerHTML=newHome();$('filePanel').open=true;return;}
- if(page==='index'||page==='more'){p.innerHTML=newHome();privateDocumentList(p);$('filePanel').open=false;return}
+ if(page==='index'||page==='more'){p.innerHTML=newHome();$('filePanel').open=false;return}
  if(hubFor(page)==='checklist'){renderTicketHub(p);return}
  if(hubFor(page)==='guide'){renderGuideHub(p);return}
  if(hubFor(page)==='references'){renderReferencesHub(p);return}

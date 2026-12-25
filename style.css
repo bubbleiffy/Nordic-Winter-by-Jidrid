@@ -395,3 +395,5 @@ button,select,.btn,.way-link{min-height:48px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .term-group{display:inline;white-space:nowrap}.term-word{text-decoration:underline dotted;text-underline-offset:3px}.term-group .pron-star,.timeline-event .term-group .pron-star,body[data-lang=en] .term-group .pron-star.glossary-term{text-decoration:none!important;white-space:nowrap!important;vertical-align:super!important;font-size:.72em!important;line-height:0!important;margin-left:2px!important;color:#2456a0!important;pointer-events:auto!important}
+
+.private-ticket-box{display:grid;gap:8px;margin:12px 0}.private-ticket{width:100%;text-align:left;background:#e8f4ec!important;color:#215d3c!important;border:1px solid #9abfa6!important;padding:12px!important;border-radius:10px!important;min-height:48px!important}
